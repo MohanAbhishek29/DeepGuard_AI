@@ -49,24 +49,41 @@ app.add_middleware(
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
 import os
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-frontend_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "frontend")
-if os.path.exists(frontend_dir):
-    app.mount("/dashboard", StaticFiles(directory=frontend_dir, html=True), name="frontend")
+
+frontend_root = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "frontend")
+frontend_dist = os.path.join(frontend_root, "dist")
+serve_dir = frontend_dist if os.path.exists(frontend_dist) else frontend_root
+
+if os.path.exists(os.path.join(serve_dir, "assets")):
+    app.mount("/dashboard/assets", StaticFiles(directory=os.path.join(serve_dir, "assets")), name="frontend-assets")
+
+@app.get("/dashboard", include_in_schema=False)
+@app.get("/dashboard/{full_path:path}", include_in_schema=False)
+async def serve_spa(full_path: str = ""):
+    if os.path.exists(serve_dir):
+        candidate = os.path.normpath(os.path.join(serve_dir, full_path))
+        if candidate.startswith(os.path.normpath(serve_dir)) and os.path.isfile(candidate):
+            return FileResponse(candidate)
+        index_file = os.path.join(serve_dir, "index.html")
+        if os.path.isfile(index_file):
+            return FileResponse(index_file)
+    return RedirectResponse(url="/docs", status_code=303)
 
 @app.get("/console", tags=["System Health"], summary="Direct Forensic Console Redirect")
 async def console_redirect():
-    return RedirectResponse(url="/dashboard/console.html", status_code=303)
+    return RedirectResponse(url="/dashboard/console", status_code=303)
 
 @app.get("/website", tags=["System Health"], summary="Official Product Showcase Website Redirect")
 async def website_redirect():
-    return RedirectResponse(url="/dashboard/website.html", status_code=303)
+    return RedirectResponse(url="/dashboard/website", status_code=303)
 
 @app.get("/", tags=["System Health"], summary="Root Health Check & Showcase Website Redirect")
 async def root(request: Request):
     accept_header = request.headers.get("accept", "")
     if "text/html" in accept_header:
-        return RedirectResponse(url="/dashboard/website.html", status_code=303)
+        return RedirectResponse(url="/dashboard/", status_code=303)
 
     return {
         "status": "online",
@@ -75,9 +92,9 @@ async def root(request: Request):
         "group_code": settings.GROUP_CODE,
         "sih_mapping": settings.SIH_PROBLEM_ID,
         "storage_mode": "AWS S3" if settings.USE_S3_STORAGE else "Local Hybrid Storage",
-        "console_url": "/dashboard/console.html",
-        "website_url": "/dashboard/website.html",
-        "dashboard_url": "/dashboard/website.html",
+        "console_url": "/dashboard/console",
+        "website_url": "/dashboard/website",
+        "dashboard_url": "/dashboard/",
         "docs_url": "/docs"
     }
 

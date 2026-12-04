@@ -70,7 +70,7 @@ models/checkpoints/
 *.flac
 *.aac
 datasets/
-data/
+/data/
 test_samples/
 uploads/
 
