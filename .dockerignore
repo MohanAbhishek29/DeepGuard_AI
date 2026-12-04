@@ -1,0 +1,6 @@
+.git
+**/node_modules
+**/__pycache__
+frontend/dist
+uploads
+.env
