@@ -5,6 +5,7 @@ from fastapi.responses import FileResponse
 from backend.app.schemas.media import MediaUploadResponse, MediaURLResponse, MediaDeleteResponse
 from backend.app.core.storage import storage_manager
 from backend.app.core.config import settings
+from backend.app.services.orchestrator import IMAGE_EXTENSIONS, VIDEO_EXTENSIONS
 
 router = APIRouter()
 
@@ -25,17 +26,18 @@ async def upload_media(file: UploadFile = File(...)):
             detail=f"Unsupported media format '{ext}'. Allowed formats: {', '.join(settings.ALLOWED_EXTENSIONS)}"
         )
     
-    content = await file.read()
-    file_size_mb = len(content) / (1024 * 1024)
-    if file_size_mb > settings.MAX_UPLOAD_SIZE_MB:
+    # Read at most one byte past the limit so an oversized upload is not loaded whole.
+    limit = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+    content = await file.read(limit + 1)
+    if len(content) > limit:
         raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=f"File exceeds maximum allowed limit of {settings.MAX_UPLOAD_SIZE_MB}MB."
         )
 
-    if ext in ["mp4", "avi", "mov", "mkv", "webm"]:
+    if ext in VIDEO_EXTENSIONS:
         media_type = "video"
-    elif ext in ["jpg", "jpeg", "png", "webp"]:
+    elif ext in IMAGE_EXTENSIONS:
         media_type = "image"
     else:
         media_type = "audio"
@@ -58,7 +60,7 @@ async def upload_media(file: UploadFile = File(...)):
 )
 async def stream_media(file_id: str):
     local_path = storage_manager.get_local_path(file_id)
-    if not os.path.exists(local_path):
+    if not os.path.isfile(local_path):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Media file '{file_id}' not found in storage."

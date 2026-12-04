@@ -49,10 +49,8 @@ export default function Header() {
 
         <nav className="hdr-nav" id="desktopNav">
           <a href="#overview" onClick={(e) => scrollToSection(e, 'overview')}>Overview</a>
-          <a href="#interactive-demo" onClick={(e) => scrollToSection(e, 'interactive-demo')}>Interactive Demo</a>
           <a href="#signals" onClick={(e) => scrollToSection(e, 'signals')}>Detection Signals</a>
           <a href="#architecture" onClick={(e) => scrollToSection(e, 'architecture')}>Architecture</a>
-          <a href="#results" onClick={(e) => scrollToSection(e, 'results')}>Results</a>
           <a href="#team" onClick={(e) => scrollToSection(e, 'team')}>Research Team</a>
           <Link to="/evidence-lens" className="hdr-lens-nav-link" title="Open Tri-Signal Evidence Lens Workspace">
             🔬 Evidence Lens
@@ -87,10 +85,8 @@ export default function Header() {
         </div>
         <nav className="mobile-nav-links">
           <a href="#overview" onClick={(e) => scrollToSection(e, 'overview')}>Overview</a>
-          <a href="#interactive-demo" onClick={(e) => scrollToSection(e, 'interactive-demo')}>Interactive Forensic Demo</a>
           <a href="#signals" onClick={(e) => scrollToSection(e, 'signals')}>Detection Signals</a>
           <a href="#architecture" onClick={(e) => scrollToSection(e, 'architecture')}>System Architecture</a>
-          <a href="#results" onClick={(e) => scrollToSection(e, 'results')}>Empirical Results</a>
           <a href="#team" onClick={(e) => scrollToSection(e, 'team')}>Research Team</a>
           <Link to="/evidence-lens" onClick={() => setIsMobileOpen(false)}>🔬 Tri-Signal Evidence Lens</Link>
         </nav>

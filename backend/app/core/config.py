@@ -13,8 +13,8 @@ class Settings:
     MAX_UPLOAD_SIZE_MB: int = 100
     ALLOWED_EXTENSIONS: List[str] = [
         "mp4", "avi", "mov", "mkv", "webm",
-        "wav", "mp3", "flac", "aac",
-        "jpg", "jpeg", "png", "webp"
+        "wav", "mp3", "flac", "aac", "ogg", "m4a",
+        "jpg", "jpeg", "png", "webp", "bmp", "tiff"
     ]
     
     # AWS S3 Settings (Configurable via environment variables)

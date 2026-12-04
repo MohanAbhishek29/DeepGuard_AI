@@ -9,7 +9,7 @@
 
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
-from datetime import datetime
+from datetime import datetime, timezone
 
 class MediaUploadResponse(BaseModel):
     file_id: str = Field(..., description="Unique media identifier")
@@ -18,7 +18,7 @@ class MediaUploadResponse(BaseModel):
     media_type: str = Field(..., description="video, audio, or image")
     storage_uri: str = Field(..., description="AWS S3 URI or local storage path")
     stream_url: Optional[str] = Field(None, description="Direct playback or presigned URL")
-    uploaded_at: datetime = Field(default_factory=datetime.utcnow)
+    uploaded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class MediaURLResponse(BaseModel):
     file_id: str
@@ -30,15 +30,15 @@ class MediaDeleteResponse(BaseModel):
     file_id: str
     deleted: bool
     message: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class AnalysisRequest(BaseModel):
     file_id: str = Field(..., description="Identifier of the uploaded media file")
     enabled_modalities: List[str] = Field(default=["vision", "audio", "speech"])
 
 class VisionEvidence(BaseModel):
-    score: float = Field(..., ge=0.0, le=1.0, description="Visual manipulation probability")
-    status: str = Field(..., description="AUTHENTIC, SUSPICIOUS, or UNCERTAIN")
+    score: Optional[float] = Field(None, ge=0.0, le=1.0, description="Reserved for a validated model; currently always null")
+    status: str = Field(..., description="AI_GENERATED, GENUINE, INCONCLUSIVE, or UNAVAILABLE")
     total_frames_analyzed: int
     suspicious_frames_detected: int
     face_detected: bool
@@ -47,8 +47,8 @@ class VisionEvidence(BaseModel):
     diagnostic_metrics: Dict[str, Any] = Field(default_factory=dict)
 
 class AudioEvidence(BaseModel):
-    score: float = Field(..., ge=0.0, le=1.0, description="Synthetic voice / spoof probability")
-    status: str = Field(..., description="AUTHENTIC, SUSPICIOUS, or UNCERTAIN")
+    score: Optional[float] = Field(None, ge=0.0, le=1.0, description="Null: the acoustic branch is rule-based")
+    status: str = Field(..., description="AI_GENERATED, GENUINE, NO_AUDIO_TRACK, or UNAVAILABLE")
     spectrogram_generated: bool
     timestamps: List[float] = Field(default_factory=list)
     acoustic_features: Dict[str, Any] = Field(default_factory=dict)
@@ -56,25 +56,26 @@ class AudioEvidence(BaseModel):
 class SpeechEvidence(BaseModel):
     transcript: str = Field(default="", description="OpenAI Whisper speech-to-text transcript")
     status: str = Field(default="SUPPORTING_INFO")
-    language_detected: str = "en"
+    language_detected: str = "unknown"
     word_count: int = 0
 
 class CrossModalCorrelation(BaseModel):
-    overall_verdict: str = Field(..., description="AUTHENTIC, MANIPULATED, DISAGREEMENT, or UNCERTAIN")
+    classification: str = Field(..., description="SYNTHETIC, GENUINE, or INCONCLUSIVE")
+    overall_verdict: str = Field(..., description="Human-readable verdict")
     disagreement_detected: bool = Field(..., description="True if vision and audio indicate conflicting signals")
     disagreement_reason: Optional[str] = None
-    confidence_score: float = Field(..., ge=0.0, le=1.0)
+    confidence_score: Optional[float] = Field(None, ge=0.0, le=1.0)
     timeline_events: List[Dict[str, Any]] = Field(default_factory=list)
 
 class AnalysisResultResponse(BaseModel):
     job_id: str
     file_id: str
-    status: str = Field(..., description="PENDING, PROCESSING, or COMPLETED")
+    status: str = Field(..., description="PENDING, PROCESSING, COMPLETED, or FAILED")
     vision: Optional[VisionEvidence] = None
     audio: Optional[AudioEvidence] = None
     speech: Optional[SpeechEvidence] = None
     cross_modal: Optional[CrossModalCorrelation] = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     completed_at: Optional[datetime] = None
 
 class JobSummary(BaseModel):
@@ -87,20 +88,20 @@ class JobSummary(BaseModel):
     completed_at: Optional[datetime] = None
 
 class ForensicAuditReport(BaseModel):
-    report_id: str = Field(..., description="Unique verifiable forensic audit certificate identifier")
+    report_id: str = Field(..., description="Report identifier")
     job_id: str
     file_id: str
-    file_sha256: str = Field(..., description="SHA-256 cryptographic media checksum for chain-of-custody")
+    file_sha256: Optional[str] = Field(None, description="SHA-256 of the analysed file")
     lead_architect: str = "Mohan Abhishek Gupta (Cloud & System Architecture)"
     group_code: str = "K3C0175"
     sih_mapping: str = "SIH1683"
     executive_verdict: str
-    confidence_percentage: float
+    confidence_percentage: Optional[float] = None
     disagreement_analysis: Dict[str, Any]
     modalities_evaluated: Dict[str, Any]
     timeline_anomalies_count: int
-    chain_of_custody_status: str = "VERIFIED_TAMPER_EVIDENT"
-    generated_at: datetime = Field(default_factory=datetime.utcnow)
+    chain_of_custody_status: str
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class SystemTelemetryResponse(BaseModel):
     status: str

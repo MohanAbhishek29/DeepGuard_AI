@@ -9,7 +9,7 @@ export default function ArchitectureSection() {
           <span className="sec-label">Section 02</span>
           <h2 className="sec-title">System Architecture</h2>
           <p className="sec-desc">
-            An asynchronous FastAPI backend manages high-throughput file routing, dispatches three parallel forensic extraction branches, and aggregates typed evidence through a central Bayesian orchestrator.
+            A FastAPI backend stores each upload, runs the branches that apply to its media type, and combines their results with a rule-based correlation step.
           </p>
         </div>
 
@@ -25,7 +25,7 @@ export default function ArchitectureSection() {
             <div className="stage-cards-group">
               <div className="arch-card">
                 <span className="arch-card-title">Image Stream</span>
-                <span className="arch-card-meta">JPEG · PNG · WEBP · TIFF (EXIF Audited)</span>
+                <span className="arch-card-meta">JPEG · PNG · WEBP · BMP · TIFF</span>
               </div>
               <div className="arch-card">
                 <span className="arch-card-title">Audio Stream</span>
@@ -38,9 +38,9 @@ export default function ArchitectureSection() {
             </div>
           </div>
 
-          <div className="arch-connector-row">↓ Asynchronous Parallel Dispatch</div>
+          <div className="arch-connector-row">↓ Branch Dispatch by Media Type</div>
 
-          {/* Stage 2: Parallel Extraction */}
+          {/* Stage 2: Extraction */}
           <div className="arch-pipeline-stage">
             <div className="stage-label-box">
               <div className="stage-label-title">Extraction</div>
@@ -49,20 +49,20 @@ export default function ArchitectureSection() {
             <div className="stage-cards-group">
               <div className="arch-card vision-node">
                 <span className="arch-card-title">Vision Subsystem</span>
-                <span className="arch-card-meta">ViT-Base TTA · ELA Residual · 2D-FFT · Laplacian Grain · Seam Cascade</span>
+                <span className="arch-card-meta">Metadata · EXIF · Face Seam (ViT, ELA, FFT advisory)</span>
               </div>
               <div className="arch-card audio-node">
                 <span className="arch-card-title">Acoustic Subsystem</span>
-                <span className="arch-card-meta">1D-FFT HF Vocoder (&gt;16kHz) · Mel Spectrogram · ID3 Watermark Scan</span>
+                <span className="arch-card-meta">High-Frequency Ratio · Spectral Flatness · Pitch Jitter · Container Tags</span>
               </div>
               <div className="arch-card speech-node">
                 <span className="arch-card-title">Speech Subsystem</span>
-                <span className="arch-card-meta">Whisper Multilingual ASR · Phoneme Alignment · Pitch Jitter</span>
+                <span className="arch-card-meta">Whisper Transcription (optional)</span>
               </div>
             </div>
           </div>
 
-          <div className="arch-connector-row">↓ Cross-Modal Disagreement Engine &amp; Bayesian Orchestrator</div>
+          <div className="arch-connector-row">↓ Rule-Based Cross-Modal Correlation</div>
 
           {/* Stage 3: Verdict Output */}
           <div className="arch-pipeline-stage">
@@ -72,8 +72,8 @@ export default function ArchitectureSection() {
             </div>
             <div className="stage-cards-group">
               <div className="arch-card verdict-node">
-                <span className="arch-card-title">Forensic Certificate &amp; Telemetry Breakdown</span>
-                <span className="arch-card-meta">Genuine Camera / Synthetic AI Flag · Cryptographic SHA-256 Audit Trail</span>
+                <span className="arch-card-title">Verdict &amp; Evidence Report</span>
+                <span className="arch-card-meta">Synthetic / No Signs / Inconclusive · File SHA-256</span>
               </div>
             </div>
           </div>

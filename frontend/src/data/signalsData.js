@@ -3,15 +3,15 @@ export const SIGNALS_DATA = [
     id: '01',
     type: 'vision',
     title: 'Visual & Image Forensics',
-    badge: 'ViT-Base + Physics',
+    badge: 'Metadata + Pixel Checks',
     badgeClass: 'badge-vision',
     description:
-      'Combines local Vision Transformer (Patch16-224 TTA) attention with JPEG Error Level Analysis, Laplacian photon grain, 2D-FFT upsampling grid detection, and camera hardware EXIF authentication.',
+      'Metadata signatures, camera EXIF and face-boundary checks decide the verdict. ViT, ELA, texture and 2D-FFT values are reported as measurements only.',
     features: [
-      { icon: '🧠', title: 'Vision Transformer TTA', description: 'Multi-scale neural classification across sampled frames and images' },
-      { icon: '🔬', title: 'Error Level Analysis (ELA)', description: 'Q=90 recompression residual detects unnaturally uniform AI pixels' },
-      { icon: '📱', title: 'Camera EXIF Verification', description: 'Audits hardware Make/Model tags (271/272) vs generative metadata' },
-      { icon: '📊', title: '2D-FFT & Seam Ratio', description: 'Flags latent checkerboard upsampling and face-swap boundary seams' }
+      { icon: '🧠', title: 'Vision Transformer (advisory)', description: 'Shown for reference; it flags real photos, so it does not decide' },
+      { icon: '🔬', title: 'Error Level Analysis (ELA)', description: 'Q=90 recompression residual, reported as a measurement' },
+      { icon: '📱', title: 'Camera EXIF Check', description: 'Reads Make/Model tags and generator signatures. EXIF can be forged.' },
+      { icon: '📊', title: '2D-FFT & Seam Ratio', description: 'Measures spectrum ratio and flags face-boundary sharpness mismatch' }
     ]
   },
   {
@@ -21,9 +21,9 @@ export const SIGNALS_DATA = [
     badge: '1D-FFT + SciPy DSP',
     badgeClass: 'badge-audio',
     description:
-      'Inspects 44.1 kHz PCM audio waveforms using 1D-FFT ultrasonic energy ratios (>16 kHz), Welch PSD Wiener spectral flatness, autocorrelation pitch jitter, and container tag probing.',
+      'Hand-tuned rules over 44.1 kHz audio: energy ratio above 16 kHz, spectral flatness, pitch jitter and container tags. Not yet calibrated.',
     features: [
-      { icon: '🎙️', title: 'Ultrasonic Energy (>16kHz)', description: 'Compares high-frequency vocoder artifacts against speech bands' },
+      { icon: '🎙️', title: 'High-Frequency Energy (>16kHz)', description: 'Compares energy above 16 kHz with the speech band' },
       { icon: '📈', title: 'Spectral Flatness', description: 'Measures upper-band Wiener entropy via Welch power spectral density' },
       { icon: '🎵', title: 'Pitch Autocorrelation', description: 'Tracks short-term vocal cord perturbation across voiced frames' },
       { icon: '🏷️', title: 'Container Metadata Audit', description: 'Scans ID3/FFprobe tags for Suno, Udio, and ElevenLabs markers' }
@@ -38,10 +38,10 @@ export const SIGNALS_DATA = [
     description:
       'Correlates visual frame integrity against embedded audio track provenance to detect asymmetric deepfakes (e.g. genuine video with cloned voice or face-swaps with real audio).',
     features: [
-      { icon: '🔗', title: 'Modality Disagreement', description: 'Detects mismatched visual and acoustic authenticity signals' },
-      { icon: '🔇', title: 'Silent Video Handling', description: 'Identifies NO_AUDIO_TRACK streams without false acoustic flags' },
-      { icon: '⏱️', title: 'Synchronized Timeline', description: 'Maps frame and audio anomalies onto a unified event timeline' },
-      { icon: '🔐', title: 'SHA-256 Audit Report', description: 'Generates tamper-evident JSON certificates with file checksums' }
+      { icon: '🔗', title: 'Modality Disagreement', description: 'Reports when the visual and acoustic branches disagree' },
+      { icon: '🔇', title: 'Silent Video Handling', description: 'Silent videos are judged on vision alone' },
+      { icon: '⏱️', title: 'Evidence Lens', description: 'Side-by-side evidence per modality with timestamped notes' },
+      { icon: '🔐', title: 'SHA-256 Report', description: 'Records the file checksum alongside the findings (unsigned)' }
     ]
   }
 ];

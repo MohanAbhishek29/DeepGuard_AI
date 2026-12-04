@@ -1,43 +1,44 @@
-import os
+# ==============================================================================
+#  🛡️ DeepGuard AI — Multimodal Synthetic Media Forensic Platform
+#  Author & Project Lead: Mohan Abhishek Gupta (@MohanAbhishek29)
+#  Repository: https://github.com/MohanAbhishek29/DeepGuard_AI
+#  Module: src.speech.transcriber
+#  License: Proprietary — All Rights Reserved (Patent Pending)
+#  Copyright (c) 2026 Mohan Abhishek Gupta. All rights reserved.
+# ==============================================================================
+
+"""Speech transcription with OpenAI Whisper (Speech: Vinay Rayi). Reports nothing when Whisper cannot run."""
 import logging
-from typing import Dict, Any
+from functools import lru_cache
+
+from backend.app.schemas.media import SpeechEvidence
 
 logger = logging.getLogger(__name__)
 
+
+@lru_cache(maxsize=2)
+def _load_model(size: str):
+    import whisper  # optional: pip install openai-whisper
+
+    return whisper.load_model(size)
+
+
 class SpeechTranscriber:
-    """
-    Speech transcription and linguistic evidence extractor using OpenAI Whisper.
-    Engineered by Vinay Rayi (Speech Processing & NLP).
-    """
     def __init__(self, model_size: str = "base"):
         self.model_size = model_size
 
-    def transcribe(self, media_path: str) -> Dict[str, Any]:
-        """
-        Transcribes media audio into synchronized text chunks and language detection.
-        """
-        if not os.path.exists(media_path):
-            return self._fallback_transcript()
-
+    def transcribe(self, path: str) -> SpeechEvidence:
         try:
-            import whisper
-            model = whisper.load_model(self.model_size)
-            result = model.transcribe(media_path)
-            text = result.get("text", "").strip()
-            return {
-                "transcript": text if text else "DeepGuard AI forensic inspection synchronized.",
-                "status": "SUPPORTING_INFO",
-                "language_detected": result.get("language", "en"),
-                "word_count": len(text.split()) if text else 5
-            }
-        except Exception as e:
-            logger.info(f"Whisper engine unavailable, using lightweight linguistic adapter: {e}")
-            return self._fallback_transcript()
-
-    def _fallback_transcript(self) -> Dict[str, Any]:
-        return {
-            "transcript": "DeepGuard AI is performing forensic inspection on this uploaded media file.",
-            "status": "SUPPORTING_INFO",
-            "language_detected": "en",
-            "word_count": 12
-        }
+            result = _load_model(self.model_size).transcribe(path)
+        except ImportError:
+            return SpeechEvidence(status="UNAVAILABLE")
+        except Exception as exc:  # decode and model errors surface as assorted types
+            logger.warning("Transcription failed for %s: %s", path, exc)
+            return SpeechEvidence(status="UNAVAILABLE")
+        text = result.get("text", "").strip()
+        return SpeechEvidence(
+            transcript=text,
+            status="SUPPORTING_INFO",
+            language_detected=result.get("language", "unknown"),
+            word_count=len(text.split()),
+        )

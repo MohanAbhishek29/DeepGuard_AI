@@ -36,7 +36,6 @@ export default function InvestigatorNotes({ currentTime, onSeek, jobId }) {
     const newNote = {
       id: `note-${Date.now()}`,
       time: parseFloat(currentTime.toFixed(2)),
-      frame: Math.floor(currentTime * 30),
       tag,
       text: text.trim(),
       created: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -54,7 +53,7 @@ export default function InvestigatorNotes({ currentTime, onSeek, jobId }) {
   const handleCopyNotes = () => {
     if (notes.length === 0) return;
     const formatted = notes.map(n =>
-      `[00:0${n.time}s - Frame #${n.frame}] [${n.tag}] ${n.text}`
+      `[${n.time}s] [${n.tag}] ${n.text}`
     ).join('\n');
 
     if (navigator?.clipboard?.writeText) {
@@ -96,9 +95,9 @@ export default function InvestigatorNotes({ currentTime, onSeek, jobId }) {
           <button
             type="button"
             className="time-tag-btn"
-            title="Current scrub time locked"
+            title="Current playback position"
           >
-            ⏱️ 00:0{currentTime.toFixed(2)}s
+            ⏱️ {currentTime.toFixed(2)}s
           </button>
 
           <select
@@ -134,7 +133,7 @@ export default function InvestigatorNotes({ currentTime, onSeek, jobId }) {
       <div className="notes-simple-list">
         {notes.length === 0 ? (
           <div className="notes-empty-simple">
-            <span>No notes logged yet. Position timeline playhead and add an observation above.</span>
+            <span>No notes logged yet. Play or scrub the media, then add an observation above.</span>
           </div>
         ) : (
           notes.map(n => (
@@ -145,7 +144,7 @@ export default function InvestigatorNotes({ currentTime, onSeek, jobId }) {
                 onClick={() => onSeek(n.time)}
                 title="Seek playhead to this note"
               >
-                00:0{n.time}s
+                {n.time}s
               </button>
 
               <span className={`note-type-badge ${n.tag.toLowerCase()}`}>

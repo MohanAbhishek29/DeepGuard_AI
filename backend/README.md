@@ -8,37 +8,14 @@
 
 ## 📌 Architecture Overview
 
-The **DeepGuard AI Backend** is built using **FastAPI** to serve as the central nervous system of the platform. It orchestrates asynchronous analysis jobs across three parallel forensic pipelines:
+The **DeepGuard AI Backend** is built using **FastAPI** to serve as the central nervous system of the platform. It runs the analysis branches:
 1. **Computer Vision Branch** (`src/vision/` — Tunga Durga Sai Prasad)
 2. **Audio & Speech Forensics** (1D-FFT vocoder, acoustic DSP & speech alignment — Vinay Rayi)
 3. **Frontend & Forensic UI Engineering** (`frontend/` — Harsha Vardhan)
 4. **Data Engineering & Evaluation** (Synthetic testbed curation — Bikesh)
 
-And performs **Cross-Modal Evidence Correlation** to expose disagreement cases (e.g. authentic video with cloned audio) on a synchronized timeline.
+And performs **Cross-Modal Evidence Correlation** to expose disagreement cases (e.g. authentic video with cloned audio).
 
 ---
 
-## 🚀 Key Endpoints
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/` | Root health status & project metadata (Group code & SIH ID) |
-| `GET` | `/health` | Subsystem liveness and readiness probe |
-| `POST` | `/api/v1/media/upload` | Multipart file upload with format validation and AWS S3/Local persistence |
-| `POST` | `/api/v1/analysis/start` | Dispatches multimodal analysis jobs across branches |
-| `GET` | `/api/v1/analysis/jobs/{job_id}` | Retrieves forensic evidence, modality scores, and cross-modal correlation |
-
----
-
-## 💻 Local Execution
-
-```bash
-# 1. Install dependencies
-pip install -r backend/requirements.txt
-
-# 2. Start the FastAPI server
-uvicorn backend.app.main:app --reload --port 8000
-```
-
-Interactive Swagger documentation will be available at:  
-👉 **http://localhost:8000/docs**
+Endpoints, setup and limitations are documented in the [main README](../README.md). Interactive API docs are at `http://localhost:8000/docs`.

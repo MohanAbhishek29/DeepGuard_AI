@@ -65,9 +65,3 @@ class OpticalFlowAnalyzer:
             "variance": variance,
             "anomaly_score": anomaly_score,
         }
-
-    def visualize_flow(self, flow_dict: dict, current_frame: np.ndarray) -> np.ndarray:
-        """Creates an HSV visualization of the flow."""
-        # Note: This requires the raw flow data to be passed, skipping implementation
-        # for brevity, returning placeholder
-        return current_frame
