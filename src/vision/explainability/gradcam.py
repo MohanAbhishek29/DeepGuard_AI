@@ -2,8 +2,16 @@ import logging
 
 import numpy as np
 import torch
-from pytorch_grad_cam import GradCAM, GuidedBackpropReLUModel
-from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
+
+try:
+    from pytorch_grad_cam import GradCAM, GuidedBackpropReLUModel
+    from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
+    GRADCAM_AVAILABLE = True
+except ImportError:
+    GradCAM = None
+    GuidedBackpropReLUModel = None
+    ClassifierOutputTarget = None
+    GRADCAM_AVAILABLE = False
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +28,12 @@ class ExplainabilityWrapper:
         self.model = model.to(self.device)
         self.model.eval()
 
+        if not GRADCAM_AVAILABLE:
+            self.cam = None
+            self.gb_model = None
+            logger.warning("pytorch_grad_cam unavailable; ExplainabilityWrapper running in fallback mode.")
+            return
+
         # Initialize GradCAM
         self.cam = GradCAM(model=self.model, target_layers=target_layers)
 
@@ -33,6 +47,9 @@ class ExplainabilityWrapper:
         self, input_tensor: torch.Tensor, target_class: int = 1
     ) -> np.ndarray:
         """Generates the standard GradCAM heatmap."""
+        if self.cam is None or ClassifierOutputTarget is None:
+            h, w = input_tensor.shape[-2], input_tensor.shape[-1]
+            return np.zeros((h, w), dtype=np.float32)
         targets = [ClassifierOutputTarget(target_class)]
         # GradCAM expects [B, C, H, W]
         if len(input_tensor.shape) == 3:
@@ -47,6 +64,9 @@ class ExplainabilityWrapper:
         self, input_tensor: torch.Tensor, target_class: int = 1
     ) -> np.ndarray:
         """Generates high-frequency Guided Backpropagation gradients."""
+        if self.gb_model is None or ClassifierOutputTarget is None:
+            h, w = input_tensor.shape[-2], input_tensor.shape[-1]
+            return np.zeros((h, w, 3), dtype=np.float32)
         targets = [ClassifierOutputTarget(target_class)]
         if len(input_tensor.shape) == 3:
             input_tensor = input_tensor.unsqueeze(0)

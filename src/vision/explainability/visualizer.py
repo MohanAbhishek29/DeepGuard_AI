@@ -1,7 +1,18 @@
 import cv2
 import matplotlib.pyplot as plt
 import numpy as np
-from pytorch_grad_cam.utils.image import show_cam_on_image
+
+try:
+    from pytorch_grad_cam.utils.image import show_cam_on_image
+except ImportError:
+    def show_cam_on_image(img: np.ndarray, mask: np.ndarray, use_rgb: bool = True, image_weight: float = 0.5) -> np.ndarray:
+        heatmap = cv2.applyColorMap(np.uint8(255 * np.clip(mask, 0, 1)), cv2.COLORMAP_JET)
+        if use_rgb:
+            heatmap = cv2.cvtColor(heatmap, cv2.COLOR_BGR2RGB)
+        heatmap = np.float32(heatmap) / 255.0
+        cam = (1 - image_weight) * heatmap + image_weight * img
+        cam = cam / (np.max(cam) + 1e-8)
+        return np.uint8(255 * cam)
 
 
 def overlay_heatmap(
