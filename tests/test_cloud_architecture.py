@@ -79,7 +79,7 @@ class TestCloudArchitecture(unittest.TestCase):
         self.assertEqual(report_data["job_id"], job_id)
         self.assertEqual(report_data["file_id"], file_id)
         self.assertEqual(len(report_data["file_sha256"]), 64)  # Valid SHA-256 length
-        self.assertEqual(report_data["chain_of_custody_status"], "VERIFIED_TAMPER_EVIDENT")
+        self.assertEqual(report_data["chain_of_custody_status"], "SHA256_RECORDED")
         self.assertIn("Mohan Abhishek Gupta", report_data["lead_architect"])
 
         # 6. List jobs
@@ -109,8 +109,9 @@ class TestCloudArchitecture(unittest.TestCase):
         self.assertEqual(analysis_res.status_code, 202)
         data = analysis_res.json()
         self.assertIsNone(data["vision"])  # Vision correctly bypassed for audio
-        self.assertIsNotNone(data["audio"])
-        self.assertIsNotNone(data["speech"])
+        self.assertEqual(data["audio"]["status"], "UNAVAILABLE")  # not real audio
+        self.assertIsNone(data["speech"])
+        self.assertEqual(data["cross_modal"]["classification"], "INCONCLUSIVE")
 
         # Cleanup
         self.client.delete(f"/api/v1/media/{file_id}")
@@ -139,12 +140,8 @@ class TestCloudArchitecture(unittest.TestCase):
         self.assertIsNotNone(data["vision"])
         self.assertIsNone(data["audio"])   # Audio bypassed for static image
         self.assertIsNone(data["speech"])  # Speech bypassed for static image
-        # A solid-color synthetic PIL image with no EXIF may be flagged as SUSPICIOUS or AUTHENTIC
-        # depending on pixel signal thresholds. We only validate structural pipeline correctness here.
-        self.assertIn(data["cross_modal"]["overall_verdict"], [
-            "GENUINE CAMERA PHOTO",
-            "AI GENERATED IMAGE DETECTED"
-        ])
+        # No metadata evidence: the verdict depends only on whether ViT weights are cached.
+        self.assertIn(data["cross_modal"]["classification"], ["SYNTHETIC", "GENUINE", "INCONCLUSIVE"])
         self.assertEqual(data["vision"]["total_frames_analyzed"], 1)
 
         # Cleanup

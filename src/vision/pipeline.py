@@ -42,7 +42,8 @@ class VisionPipeline:
 
         # Initialize Deep Learning model
         self.model = EfficientNetBaseline(num_classes=2).to(self.device)
-        if model_path and os.path.exists(model_path):
+        self.has_weights = bool(model_path and os.path.exists(model_path))
+        if self.has_weights:
             self.model.load_state_dict(torch.load(model_path, map_location=self.device))
         self.model.eval()
 
@@ -60,6 +61,10 @@ class VisionPipeline:
             "overall_score": 0.0,
             "error": None,
         }
+
+        if not self.has_weights:
+            results["error"] = "No trained weights: pass model_path to a trained checkpoint."
+            return results
 
         try:
             frames = self.extractor.extract_frames(video_path, temp_dir)

@@ -1,8 +1,7 @@
-import torch
 from torch import nn
 
 try:
-    from torchvision.models import efficientnet_b0, EfficientNet_B0_Weights
+    from torchvision.models import efficientnet_b0
     HAS_TORCHVISION = True
 except ImportError:
     HAS_TORCHVISION = False

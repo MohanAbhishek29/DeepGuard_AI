@@ -18,7 +18,8 @@ router = APIRouter()
     summary="Start multimodal analysis job",
     description="Initiates processing across Vision, Audio, and Speech pipelines, computing cross-modal evidence correlation. Supports both synchronous and background asynchronous execution."
 )
-async def start_analysis(
+def start_analysis(  # sync: FastAPI runs it in a thread, so analysis does not block the event loop
+
     request: AnalysisRequest,
     background_tasks: BackgroundTasks,
     async_exec: bool = Query(False, description="If True, executes in background task queue and returns 202 immediately")
@@ -33,13 +34,11 @@ async def start_analysis(
 
     if async_exec:
         # Background worker dispatch (non-blocking cloud queue)
-        background_tasks.add_task(orchestrator.execute_analysis, job.job_id, request.file_id)
         job.status = "PROCESSING"
+        background_tasks.add_task(orchestrator.execute_analysis, job.job_id, request.file_id)
         return job
 
-    # Direct synchronous execution
-    result = orchestrator.execute_analysis(job_id=job.job_id, file_id=request.file_id)
-    return result
+    return orchestrator.execute_analysis(job_id=job.job_id, file_id=request.file_id)
 
 @router.get(
     "/jobs",
@@ -68,8 +67,8 @@ async def get_job_results(job_id: str):
 @router.get(
     "/jobs/{job_id}/report",
     response_model=ForensicAuditReport,
-    summary="Generate forensic audit certificate",
-    description="Produces a tamper-evident forensic audit certificate with cryptographic SHA-256 media verification, cross-modal breakdown, and chain-of-custody status for legal and investigative triage."
+    summary="Generate analysis report",
+    description="Summarises a completed job with the SHA-256 of the analysed file. The report is not digitally signed."
 )
 async def get_forensic_report(job_id: str):
     report = orchestrator.generate_audit_report(job_id)

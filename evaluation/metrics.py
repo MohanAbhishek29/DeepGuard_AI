@@ -31,9 +31,9 @@ class ModelEvaluator:
 
     @staticmethod
     def run_ablation_comparison(
-        vision_only_f1: float = 0.824,
-        audio_only_f1: float = 0.791,
-        multimodal_combined_f1: float = 0.918
+        vision_only_f1: float,
+        audio_only_f1: float,
+        multimodal_combined_f1: float
     ) -> Dict[str, Any]:
         """Compares single modality vs multimodal cross-correlation fusion."""
         return {
@@ -44,8 +44,3 @@ class ModelEvaluator:
                 "f1_improvement_pct": round(((multimodal_combined_f1 - max(vision_only_f1, audio_only_f1)) / max(vision_only_f1, audio_only_f1)) * 100, 2)
             }
         }
-
-if __name__ == "__main__":
-    evaluator = ModelEvaluator()
-    print("Baseline Metrics:", evaluator.calculate_classification_metrics(92, 8, 7, 93))
-    print("Ablation Study:", evaluator.run_ablation_comparison())

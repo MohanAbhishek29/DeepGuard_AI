@@ -18,9 +18,8 @@ class FaceDetector:
     Advanced Face Detection pipeline for DeepGuard AI.
     Features:
     - MTCNN with Haarcascade fallback
-    - Multi-face tracking and heuristic selection
+    - Multi-face detection, largest face first
     - Batch image processing capabilities
-    - Temporal consistency (tracker state)
     """
 
     def __init__(
@@ -57,8 +56,6 @@ class FaceDetector:
         cascade_path = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
         self.fallback_detector = cv2.CascadeClassifier(cascade_path)
 
-        self.last_known_box = None  # For temporal tracking
-
         logger.info(f"Initialized DeepGuard FaceDetector on {self.device}")
 
     def _fallback_detect(self, img_np: np.ndarray) -> list[dict[str, Any]]:
@@ -85,11 +82,9 @@ class FaceDetector:
             )
         return results
 
-    def detect_faces(
-        self, image_path: str, use_tracking: bool = True
-    ) -> list[dict[str, Any]]:
+    def detect_faces(self, image_path: str) -> list[dict[str, Any]]:
         """
-        Robustly detect faces with fallback and temporal tracking support.
+        Detect faces with MTCNN, falling back to Haar cascades.
         """
         try:
             img = Image.open(image_path).convert("RGB")
@@ -121,21 +116,11 @@ class FaceDetector:
         if not results:
             results = self._fallback_detect(img_np)
 
-        # 3. Temporal Tracking (if enabled and single face expected)
-        if use_tracking and results:
-            # Sort by size to find primary face
-            results.sort(
-                key=lambda f: (f["box"][2] - f["box"][0]) * (f["box"][3] - f["box"][1]),
-                reverse=True,
-            )
-            primary_face = results[0]
-
-            if self.last_known_box:
-                # Calculate Intersection over Union (IoU) to ensure it's the same person
-                pass  # Complex tracking logic would go here
-
-            self.last_known_box = primary_face["box"]
-
+        # Largest face first
+        results.sort(
+            key=lambda f: (f["box"][2] - f["box"][0]) * (f["box"][3] - f["box"][1]),
+            reverse=True,
+        )
         return results
 
     def crop_faces(self, image_path: str) -> list[np.ndarray]:

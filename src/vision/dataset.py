@@ -60,14 +60,9 @@ class FaceForensicsDataset(Dataset):
         img_path = self.samples[idx]
         label = self.labels[idx]
 
-        try:
-            # Open image and convert to RGB
-            image = Image.open(img_path).convert("RGB")
-            image_np = np.array(image)
-        except Exception as e:  # noqa: BLE001
-            logger.error(f"Failed to load image at {img_path}: {e}")
-            # Return a blank zero tensor as a fallback (robustness)
-            image_np = np.zeros((224, 224, 3), dtype=np.uint8)
+        # A corrupt file must fail loudly: a blank stand-in would train on a wrong label.
+        image = Image.open(img_path).convert("RGB")
+        image_np = np.array(image)
 
         if self.transform:
             try:

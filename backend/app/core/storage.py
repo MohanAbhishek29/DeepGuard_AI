@@ -8,11 +8,20 @@
 # ==============================================================================
 
 import os
+import re
 import shutil
 import uuid
 import hashlib
 from typing import Tuple, Dict, Any, Optional
 from backend.app.core.config import settings
+
+# Server-issued IDs only: anything else could escape the upload directory.
+FILE_ID_PATTERN = re.compile(r"[0-9a-f]{12}\.[a-z0-9]{1,5}")
+
+
+class InvalidFileId(ValueError):
+    pass
+
 
 class CloudStorageManager:
     """
@@ -23,7 +32,6 @@ class CloudStorageManager:
         self.use_s3 = settings.USE_S3_STORAGE
         self.local_upload_dir = settings.UPLOAD_DIR
         os.makedirs(self.local_upload_dir, exist_ok=True)
-        self.filename_registry: Dict[str, str] = {}
         
         self.s3_client = None
         if self.use_s3:
@@ -46,16 +54,13 @@ class CloudStorageManager:
         """
         ext = filename.split(".")[-1].lower() if "." in filename else "bin"
         file_id = f"{uuid.uuid4().hex[:12]}.{ext}"
-        self.filename_registry[file_id] = filename
 
-        # Write sidecar original name file for persistent survival
-        try:
-            name_file = os.path.join(self.local_upload_dir, f"{file_id}.name")
-            with open(name_file, "w", encoding="utf-8") as nf:
-                nf.write(filename)
-        except Exception as e:
-            print(f"[Storage Warning] Could not persist filename sidecar: {e}")
-        
+        # Always keep a local copy: the analysis pipeline reads from disk.
+        os.makedirs(self.local_upload_dir, exist_ok=True)
+        local_path = os.path.join(self.local_upload_dir, file_id)
+        with open(local_path, "wb") as f:
+            f.write(file_bytes)
+
         if self.use_s3 and self.s3_client:
             s3_key = f"uploads/{file_id}"
             self.s3_client.put_object(
@@ -63,44 +68,18 @@ class CloudStorageManager:
                 Key=s3_key,
                 Body=file_bytes
             )
-            storage_uri = f"s3://{settings.AWS_S3_BUCKET_NAME}/{s3_key}"
-            return file_id, storage_uri
-        
-        # Local development fallback
-        local_path = os.path.join(self.local_upload_dir, file_id)
-        with open(local_path, "wb") as f:
-            f.write(file_bytes)
-        
-        return file_id, f"local://{local_path}"
+            return file_id, f"s3://{settings.AWS_S3_BUCKET_NAME}/{s3_key}"
 
-    def get_original_filename(self, file_id: str) -> str:
-        """Retrieves original uploaded filename from memory or sidecar cache."""
-        if file_id in self.filename_registry:
-            return self.filename_registry[file_id]
-        name_file = os.path.join(self.local_upload_dir, f"{file_id}.name")
-        if os.path.exists(name_file):
-            try:
-                with open(name_file, "r", encoding="utf-8") as nf:
-                    return nf.read().strip()
-            except Exception:
-                pass
-        return file_id
+        return file_id, f"local://{file_id}"
 
     def get_local_path(self, file_id: str) -> str:
         """Returns the local filesystem path for pipeline processing."""
+        if not FILE_ID_PATTERN.fullmatch(file_id):
+            raise InvalidFileId(file_id)
         return os.path.join(self.local_upload_dir, file_id)
 
     def file_exists(self, file_id: str) -> bool:
-        """Checks if a file exists in the active storage layer."""
-        if self.use_s3 and self.s3_client:
-            try:
-                self.s3_client.head_object(
-                    Bucket=settings.AWS_S3_BUCKET_NAME,
-                    Key=f"uploads/{file_id}"
-                )
-                return True
-            except Exception:
-                return False
+        """True when the file is available to the analysis pipeline."""
         return os.path.isfile(self.get_local_path(file_id))
 
     def delete_media(self, file_id: str) -> bool:
@@ -129,13 +108,11 @@ class CloudStorageManager:
 
         return deleted
 
-    def compute_file_hash(self, file_id: str) -> str:
-        """
-        Computes SHA-256 cryptographic hash of the media file for forensic chain-of-custody.
-        """
+    def compute_file_hash(self, file_id: str) -> Optional[str]:
+        """SHA-256 of the stored file, or None if it has been deleted."""
         local_path = self.get_local_path(file_id)
         if not os.path.exists(local_path):
-            return hashlib.sha256(file_id.encode()).hexdigest()
+            return None
 
         sha256 = hashlib.sha256()
         with open(local_path, "rb") as f:

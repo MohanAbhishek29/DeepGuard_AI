@@ -57,16 +57,3 @@ def select_best_face(
         f"Selected primary face from {len(faces)} candidates. Max score: {max_score:.2f}"
     )
     return best_face
-
-
-def interpolate_missing_faces(
-    frame_results: list[dict[str, Any]], max_gap: int = 3
-) -> list[dict[str, Any]]:
-    """
-    Fills in missing face boxes across frames using linear interpolation.
-    Useful when the detector temporarily loses track of a face due to motion blur.
-    """
-    # This function would contain complex temporal interpolation logic
-    # iterating through the timeline and filling gaps where 'box' is missing.
-    logger.info(f"Temporal interpolation applied. Max gap allowed: {max_gap} frames.")
-    return frame_results
