@@ -59,6 +59,7 @@ flowchart LR
 ```
 
 ### Known limitations
+- **The ViT classifier is not reliable.** In a small test it called 22 of 22 real photographs (metadata stripped) AI-generated, and scored noise and blank images 89–95% AI. Its training set, CIFAKE, is 32×32 images. Do not trust its verdict or percentage.
 - Without the ViT weights, images and videos with no other evidence are INCONCLUSIVE.
 - The audio frequency rules can flag simple tones and broadband noise.
 - Camera EXIF can be forged or copied, and a generator tag can be stripped.
