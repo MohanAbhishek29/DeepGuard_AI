@@ -1,6 +1,6 @@
 import React from 'react';
 import { useForensic } from '../../context/ForensicContext';
-import { classificationStyle, formatConfidence } from '../../utils/verdict';
+import { classificationStyle } from '../../utils/verdict';
 
 export default function AnalysisHistory() {
   const {
@@ -81,7 +81,6 @@ export default function AnalysisHistory() {
               <th>Job ID &amp; Timestamp</th>
               <th>Media Stream</th>
               <th>Verdict Classification</th>
-              <th>Confidence</th>
               <th style={{ textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
@@ -119,9 +118,6 @@ export default function AnalysisHistory() {
                     <span className={`status-pill ${classificationStyle(job.classification).pill}`}>
                       {classificationStyle(job.classification).label}
                     </span>
-                  </td>
-                  <td>
-                    <span className="history-conf-val">{formatConfidence(job.confidence) || '—'}</span>
                   </td>
                   <td style={{ textAlign: 'right' }}>
                     <div className="history-row-actions">

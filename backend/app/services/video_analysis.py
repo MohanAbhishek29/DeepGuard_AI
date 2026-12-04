@@ -8,7 +8,8 @@
 # ==============================================================================
 
 """
-Video forensics: container tags, face seam and jitter measurements, and ViT on keyframes.
+Video forensics. Only a generator tag or a face seam anomaly can decide a verdict. The ViT
+classifier is advisory (it flags real footage), so no video is ever certified genuine.
 Thresholds are hand-tuned and have not been validated on a labelled dataset.
 """
 import logging
@@ -42,7 +43,7 @@ def _sample_video(path: str):
 
     from backend.app.services.pixel_signals import fft_high_low_ratio, laplacian_variance, largest_face
 
-    data = {"lap": [], "fft": [], "face_lap": [], "seam": [], "jitter": []}
+    data = {"lap": [], "fft": [], "seam": [], "jitter": []}
     keyframe_scores: List[float] = []
     cap = cv2.VideoCapture(path)
     try:
@@ -64,8 +65,7 @@ def _sample_video(path: str):
 
             face = largest_face(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
             if face:
-                pixels, face_lap, seam = face
-                data["face_lap"].append(face_lap)
+                pixels, _, seam = face
                 data["seam"].append(seam)
                 resized = cv2.resize(pixels, (128, 128)).astype(float)
                 if previous_face is not None:
@@ -101,63 +101,23 @@ def analyze_video(path: str) -> VisionEvidence:
     avg_fft = float(np.mean(data["fft"]))
     faces = len(data["seam"])
     has_face = faces > 0
-    avg_face_lap = float(np.mean(data["face_lap"])) if has_face else None
     # 75th percentile, so one noisy frame cannot flag a real video.
     seam = float(np.percentile(data["seam"], 75)) if has_face else None
     jitter = float(np.median(data["jitter"])) if data["jitter"] else None
-    avg_vit = float(np.mean(vit_scores)) if vit_scores else None
-    max_vit = float(np.max(vit_scores)) if vit_scores else None
 
     probe = probe_media(path)
     ai_tag = _AI_TAGS.search(probe.tag_text) if probe else None
 
     seam_anomaly = faces >= 2 and seam > 1.90
-    jitter_anomaly = len(data["jitter"]) >= 3 and jitter > 24.0
-    smooth_face = faces >= 2 and avg_face_lap < 22.0 and (avg_vit or 0.0) >= 0.45
-    vit_flag = avg_vit is not None and (
-        avg_vit >= 0.72
-        or max_vit >= 0.85
-        or (avg_vit >= 0.52 and (avg_lap < 35.0 or (has_face and avg_face_lap < 35.0) or (has_face and seam > 1.65)))
-    )
-    blank_render = not has_face and avg_lap < 18.0 and avg_fft > 1.25 and (avg_vit or 0.0) >= 0.40
-    # Non-integer frame rate with calm, clean faces is treated as a camera recording.
-    looks_like_camera = (
-        abs(fps - round(fps)) > 0.003
-        and (seam is None or seam <= 1.55)
-        and (jitter is None or jitter <= 16.0)
-        and not ai_tag
-        and (max_vit or 0.0) < 0.72
-    )
-    synthetic = not looks_like_camera and bool(
-        ai_tag or vit_flag or seam_anomaly or (jitter_anomaly and smooth_face) or blank_render
-    )
 
     artifacts = []
-    if synthetic:
-        status = "AI_GENERATED"
-        if vit_flag:
-            artifacts.append(f"ViT on keyframes: average {avg_vit * 100:.1f}%, peak {max_vit * 100:.1f}% AI probability")
-        if ai_tag:
-            artifacts.append(f"Generator name in container metadata: {ai_tag.group(0)}")
-        if seam_anomaly:
-            artifacts.append(f"Face boundary sharpness mismatch (75th percentile seam ratio {seam:.2f} > 1.90)")
-        if jitter_anomaly:
-            artifacts.append(f"Face changes sharply between sampled frames (median delta {jitter:.1f} > 24.0)")
-        if smooth_face:
-            artifacts.append(f"Unusually smooth facial texture (Laplacian {avg_face_lap:.0f} < 22)")
-        if blank_render:
-            artifacts.append(f"Smooth, face-less frames with unusual spectrum (FFT ratio {avg_fft:.2f})")
-    elif avg_vit is None:
-        status = "INCONCLUSIVE"
-        artifacts.append("No rule triggered, but the ViT classifier is not available.")
-    else:
-        status = "GENUINE"
-        artifacts.append(f"No rule triggered; ViT average {avg_vit * 100:.1f}% AI probability on keyframes")
-
-    # A number is reported only when it is the model's own output and agrees with the verdict.
-    score = None
-    if avg_vit is not None and (vit_flag if synthetic else status == "GENUINE"):
-        score = round(avg_vit, 2)
+    if ai_tag:
+        artifacts.append(f"Generator name in container metadata: {ai_tag.group(0)}")
+    if seam_anomaly:
+        artifacts.append(f"Face boundary sharpness mismatch (75th percentile seam ratio {seam:.2f} > 1.90)")
+    status = "AI_GENERATED" if artifacts else "INCONCLUSIVE"
+    if not artifacts:
+        artifacts = ["No metadata or face-boundary evidence either way."]
 
     diagnostics = {
         "frames_sampled": frames,
@@ -166,16 +126,18 @@ def analyze_video(path: str) -> VisionEvidence:
         "frame_rate_fps": f"{fps:.2f} FPS",
         "camera_sensor_noise": f"Laplacian {avg_lap:.1f}",
         "spatial_fft_ratio": f"{avg_fft:.2f}",
+        "face_jitter": f"{jitter:.1f}" if jitter is not None else None,
         "neural_vit_video": (
-            f"{avg_vit * 100:.1f}% ({len(vit_scores)} keyframes)" if vit_scores else "Model not available"
+            f"{np.mean(vit_scores) * 100:.1f}% AI probability ({len(vit_scores)} keyframes)"
+            if vit_scores else "Model not available"
         ),
     }
 
     return VisionEvidence(
-        score=score,
+        score=None,  # no validated model
         status=status,
         total_frames_analyzed=frames,
-        suspicious_frames_detected=sum(s >= 0.5 for s in vit_scores),
+        suspicious_frames_detected=0,  # frames are not classified individually
         face_detected=has_face,
         artifacts=artifacts,
         diagnostic_metrics=diagnostics,

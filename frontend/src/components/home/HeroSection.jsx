@@ -23,9 +23,9 @@ export default function HeroSection() {
 
             <p className="hero-abstract">
               DeepGuard AI is a research prototype that screens images, audio and video for signs of
-              synthetic generation. It combines a <strong>Vision Transformer classifier</strong>,
-              <strong> pixel and metadata checks</strong> and <strong>acoustic heuristics</strong>, and says
-              so when the evidence is inconclusive. It has not yet been validated on a labelled benchmark.
+              synthetic generation. It uses <strong>metadata and face-boundary checks</strong> and
+              <strong> acoustic heuristics</strong>, and says so when the evidence is inconclusive. It has not yet
+              been validated on a labelled benchmark.
             </p>
 
             <div className="hero-actions">

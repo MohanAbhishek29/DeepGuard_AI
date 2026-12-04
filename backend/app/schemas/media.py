@@ -37,7 +37,7 @@ class AnalysisRequest(BaseModel):
     enabled_modalities: List[str] = Field(default=["vision", "audio", "speech"])
 
 class VisionEvidence(BaseModel):
-    score: Optional[float] = Field(None, ge=0.0, le=1.0, description="Model probability of manipulation; null if no model decided")
+    score: Optional[float] = Field(None, ge=0.0, le=1.0, description="Reserved for a validated model; currently always null")
     status: str = Field(..., description="AI_GENERATED, GENUINE, INCONCLUSIVE, or UNAVAILABLE")
     total_frames_analyzed: int
     suspicious_frames_detected: int

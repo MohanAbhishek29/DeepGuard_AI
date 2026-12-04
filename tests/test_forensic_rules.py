@@ -10,12 +10,14 @@ from unittest import mock
 import numpy as np
 from fastapi.testclient import TestClient
 from PIL import Image
+from PIL.PngImagePlugin import PngInfo
 
 from backend.app.main import app
 from backend.app.schemas.media import AudioEvidence, VisionEvidence
 from backend.app.services import vit
 from backend.app.services.correlation import correlate_video
 from backend.app.services.image_analysis import analyze_image
+from backend.app.services.video_analysis import analyze_video
 from src.audio.feature_extractor import AudioFeatureExtractor
 
 
@@ -42,15 +44,37 @@ class TestImageRules(unittest.TestCase):
         with mock.patch.object(vit, "multiscale_probability", return_value=probability):
             return analyze_image(self.path)
 
-    def test_no_model_and_no_metadata_is_inconclusive(self):
-        result = self._analyze(None)
+    def test_model_output_never_decides(self):
+        for probability in (None, 0.01, 0.99):
+            result = self._analyze(probability)
+            self.assertEqual(result.status, "INCONCLUSIVE", probability)
+            self.assertIsNone(result.score)
+
+    def test_generator_metadata_decides(self):
+        Image.new("RGB", (64, 64)).save(self.path, "PNG", pnginfo=self._chunk("parameters", "steps: 20"))
+        self.assertEqual(self._analyze(0.01).status, "AI_GENERATED")
+
+    @staticmethod
+    def _chunk(key, value):
+        info = PngInfo()
+        info.add_text(key, value)
+        return info
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
+class TestVideoRules(unittest.TestCase):
+    def test_model_output_never_decides(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "clip.mp4")
+            subprocess.run(
+                ["ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=320x240:rate=25:duration=2",
+                 "-pix_fmt", "yuv420p", path], check=True)
+            with mock.patch.object(vit, "is_available", return_value=True), \
+                    mock.patch.object(vit, "synthetic_probability", return_value=0.99):
+                result = analyze_video(path)
         self.assertEqual(result.status, "INCONCLUSIVE")
         self.assertIsNone(result.score)
-
-    def test_model_decides_both_ways(self):
-        self.assertEqual(self._analyze(0.9).status, "AI_GENERATED")
-        self.assertEqual(self._analyze(0.05).status, "GENUINE")
-        self.assertEqual(self._analyze(0.25).status, "INCONCLUSIVE")
+        self.assertIn("99.0%", result.diagnostic_metrics["neural_vit_video"])
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg not installed")

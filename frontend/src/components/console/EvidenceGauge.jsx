@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function EvidenceGauge({ cardId, title, status, statusClass, confidence, findings }) {
+export default function EvidenceGauge({ cardId, title, status, statusClass, findings }) {
   return (
     <div className={`diag-card ${statusClass}`} id={cardId}>
       <div className="diag-header">
@@ -9,11 +9,6 @@ export default function EvidenceGauge({ cardId, title, status, statusClass, conf
           <span className="diag-status-dot"></span>
           {status}
         </span>
-      </div>
-
-      <div className="gauge-legend">
-        <div className="gauge-legend-title">Model probability of manipulation</div>
-        <div className="gauge-legend-score">{confidence || 'Not available'}</div>
       </div>
 
       <div className="diag-metrics-list">

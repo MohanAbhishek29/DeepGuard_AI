@@ -3,12 +3,12 @@ export const SIGNALS_DATA = [
     id: '01',
     type: 'vision',
     title: 'Visual & Image Forensics',
-    badge: 'ViT + Pixel Checks',
+    badge: 'Metadata + Pixel Checks',
     badgeClass: 'badge-vision',
     description:
-      'A local Vision Transformer classifier, plus metadata signatures, camera EXIF and face-boundary checks. ELA, texture and 2D-FFT values are reported as measurements.',
+      'Metadata signatures, camera EXIF and face-boundary checks decide the verdict. ViT, ELA, texture and 2D-FFT values are reported as measurements only.',
     features: [
-      { icon: '🧠', title: 'Vision Transformer TTA', description: 'Multi-scale neural classification across sampled frames and images' },
+      { icon: '🧠', title: 'Vision Transformer (advisory)', description: 'Shown for reference; it flags real photos, so it does not decide' },
       { icon: '🔬', title: 'Error Level Analysis (ELA)', description: 'Q=90 recompression residual, reported as a measurement' },
       { icon: '📱', title: 'Camera EXIF Check', description: 'Reads Make/Model tags and generator signatures. EXIF can be forged.' },
       { icon: '📊', title: '2D-FFT & Seam Ratio', description: 'Measures spectrum ratio and flags face-boundary sharpness mismatch' }

@@ -41,12 +41,12 @@ Most deepfake detectors score a whole file with one opaque number. DeepGuard AI 
 
 | Branch | Applies to | Evidence used |
 | :--- | :--- | :--- |
-| Vision (image) | Images | Generator signature in metadata, face-boundary seam, camera EXIF, ViT classifier. ELA, texture and 2D-FFT values are reported as measurements. |
-| Vision (video) | Video | Container tags, face seam and jitter over 14 sampled frames, ViT on 3 keyframes |
+| Vision (image) | Images | Generator signature in metadata, face-boundary seam, camera EXIF. ViT, ELA, texture and 2D-FFT values are reported as measurements only. |
+| Vision (video) | Video | Container tags and face seam over 14 sampled frames. Jitter and ViT (3 keyframes) are measurements only. |
 | Audio | Audio, video | Container tags, energy ratio above 16 kHz, spectral flatness, pitch jitter |
 | Speech | Audio, video | Whisper transcript, when `openai-whisper` is installed (not used in the verdict) |
 
-Each verdict is **SYNTHETIC**, **GENUINE** (no manipulation signs found) or **INCONCLUSIVE**. A confidence value appears only when the ViT model produced it.
+Each verdict is **SYNTHETIC**, **GENUINE** (no manipulation signs found) or **INCONCLUSIVE**. No confidence percentage is shown, because no validated model is in use.
 
 ```mermaid
 flowchart LR
@@ -59,8 +59,8 @@ flowchart LR
 ```
 
 ### Known limitations
-- **The ViT classifier is not reliable.** In a small test it called 22 of 22 real photographs (metadata stripped) AI-generated, and scored noise and blank images 89–95% AI. Its training set, CIFAKE, is 32×32 images. Do not trust its verdict or percentage.
-- Without the ViT weights, images and videos with no other evidence are INCONCLUSIVE.
+- **The ViT classifier is not reliable, so it never decides a verdict.** In a small test it called 22 of 22 real photographs (metadata stripped) AI-generated, and scored noise and blank images 89–95% AI. Its training set, CIFAKE, is 32×32 images.
+- AI images with no generator metadata or face-seam anomaly are INCONCLUSIVE, not caught. A video is never certified genuine.
 - The audio frequency rules can flag simple tones and broadband noise.
 - Camera EXIF can be forged or copied, and a generator tag can be stripped.
 - Jobs are held in memory and lost on restart. There is no authentication and CORS is open, so do not expose the server publicly.
@@ -97,7 +97,7 @@ Needs Python 3.10+, Node 18+, and FFmpeg.
 
 ```bash
 pip install -r requirements.txt
-python scripts/download_weights.py          # ViT classifier weights
+python scripts/download_weights.py          # optional: advisory ViT output
 cd frontend && npm ci && npm run build && cd ..
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ```

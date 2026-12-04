@@ -8,9 +8,9 @@
 # ==============================================================================
 
 """
-Static image forensics. Only metadata signatures, a face seam, camera EXIF or the ViT
-classifier can decide a verdict; ELA, FFT and texture values are reported as measurements.
-Thresholds are hand-tuned and have not been validated on a labelled dataset.
+Static image forensics. Only metadata signatures, a face seam or camera EXIF can decide a
+verdict. The ViT classifier is advisory (it flags real photographs), and its output is reported
+with the ELA, FFT and texture measurements. Thresholds are hand-tuned and not validated.
 """
 import io
 import logging
@@ -21,8 +21,6 @@ from backend.app.services.media_probe import whole_word_pattern
 
 logger = logging.getLogger(__name__)
 
-VIT_SYNTHETIC_AT = 0.35
-VIT_GENUINE_BELOW = 0.18
 SEAM_HIGH, SEAM_LOW = 2.3, 0.22
 
 _GENERATORS = whole_word_pattern(
@@ -94,7 +92,6 @@ def analyze_image(path: str) -> VisionEvidence:
     )
 
     seam_anomaly = seam_ratio is not None and (seam_ratio > SEAM_HIGH or seam_ratio < SEAM_LOW)
-    score = None
     if signature:
         status = "AI_GENERATED"
         artifacts = [f"Generator signature found in metadata: {signature.upper()}"]
@@ -104,21 +101,12 @@ def analyze_image(path: str) -> VisionEvidence:
     elif camera:
         status = "GENUINE"
         artifacts = [f"Camera EXIF present: {camera}. EXIF can be forged or copied."]
-    elif vit_probability is None:
-        status = "INCONCLUSIVE"
-        artifacts = ["No metadata evidence, and the ViT classifier is not available."]
-    elif vit_probability >= VIT_SYNTHETIC_AT:
-        status, score = "AI_GENERATED", round(vit_probability, 2)
-        artifacts = [f"ViT classifier: {vit_probability * 100:.1f}% AI probability"]
-    elif vit_probability < VIT_GENUINE_BELOW:
-        status, score = "GENUINE", round(vit_probability, 2)
-        artifacts = [f"ViT classifier: {vit_probability * 100:.1f}% AI probability; no other rule triggered"]
     else:
-        status, score = "INCONCLUSIVE", round(vit_probability, 2)
-        artifacts = [f"ViT classifier is undecided ({vit_probability * 100:.1f}% AI probability)"]
+        status = "INCONCLUSIVE"
+        artifacts = ["No metadata or face-boundary evidence either way."]
 
     return VisionEvidence(
-        score=score,
+        score=None,  # no validated model
         status=status,
         total_frames_analyzed=1,
         suspicious_frames_detected=1 if status == "AI_GENERATED" else 0,

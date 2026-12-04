@@ -49,7 +49,7 @@ export default function ArchitectureSection() {
             <div className="stage-cards-group">
               <div className="arch-card vision-node">
                 <span className="arch-card-title">Vision Subsystem</span>
-                <span className="arch-card-meta">ViT TTA · EXIF · Face Seam · ELA · 2D-FFT</span>
+                <span className="arch-card-meta">Metadata · EXIF · Face Seam (ViT, ELA, FFT advisory)</span>
               </div>
               <div className="arch-card audio-node">
                 <span className="arch-card-title">Acoustic Subsystem</span>

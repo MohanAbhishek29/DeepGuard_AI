@@ -112,7 +112,7 @@ async def health_check():
     return {
         "status": "healthy",
         "storage_ready": True,
-        "vision_subsystem": "ready" if vit.is_available() else "limited: ViT weights not downloaded",
+        "vision_subsystem": "rules only (ViT advisory)" if vit.is_available() else "rules only (ViT not downloaded)",
         "audio_subsystem": "ready" if ffmpeg_ready else "unavailable: ffmpeg not found",
         "speech_subsystem": "ready" if find_spec("whisper") else "unavailable: openai-whisper not installed",
     }

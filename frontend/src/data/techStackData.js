@@ -7,7 +7,7 @@ export const TECH_STACK = [
   {
     subsystem: 'Neural Vision Core',
     technology: 'PyTorch · HuggingFace ViT-Base',
-    purpose: 'Multi-scale Test-Time Augmentation (TTA) inference on images and video keyframes'
+    purpose: 'Advisory classifier output on images and video keyframes (not used in verdicts)'
   },
   {
     subsystem: 'Physical Pixel Forensics',

@@ -11,7 +11,7 @@ import SpeechBox from '../components/console/SpeechBox';
 import TelemetryTable from '../components/console/TelemetryTable';
 import AnalysisHistory from '../components/console/AnalysisHistory';
 import { useForensic } from '../context/ForensicContext';
-import { statusLabel, statusTone, formatConfidence } from '../utils/verdict';
+import { statusLabel, statusTone } from '../utils/verdict';
 
 export default function ConsolePage() {
   const {
@@ -121,7 +121,6 @@ export default function ConsolePage() {
                     title="📸 Visual Findings"
                     status={statusLabel(vision.status)}
                     statusClass={statusTone(vision.status)}
-                    confidence={formatConfidence(vision.score)}
                     findings={vision.artifacts}
                   />
                 )}
@@ -131,7 +130,6 @@ export default function ConsolePage() {
                     title="🎙️ Acoustic Findings"
                     status={statusLabel(audio.status)}
                     statusClass={statusTone(audio.status)}
-                    confidence={null}
                     findings={[audio.acoustic_features.summary]}
                   />
                 )}
