@@ -17,6 +17,7 @@ Screenshot*.jpg
 *.jpg
 *.jpeg
 !frontend/assets/**
+!frontend/src/assets/**
 
 # Environments & Secrets
 .env

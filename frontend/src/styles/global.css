@@ -1,0 +1,403 @@
+/* ==============================================================================
+   🛡️ DeepGuard AI — Multimodal Synthetic Media Forensic Platform
+   Design System: Dual-Theme Architecture (Light Mode & Dark Mode)
+   Dark Mode Accent: Refined Emerald & Sage-Jade (Sophisticated, Non-Blue, Decent)
+   Light Mode Accent: Crisp Deep Forest Emerald & Cool Slate
+   ============================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ==============================================================================
+   1. DARK THEME TOKENS (DEFAULT)
+   Sophisticated Obsidian & Decent Non-Blue Emerald/Jade Palette
+   ============================================================================== */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces & Backgrounds */
+  --bg-page: #080c14;
+  --bg-surface: #0e1422;
+  --bg-surface-elevated: #151e32;
+  --bg-subtle: #1a253c;
+  --bg-muted: #22304c;
+  --bg-glass: rgba(14, 20, 34, 0.88);
+  --bg-glass-elevated: rgba(21, 30, 50, 0.92);
+  --bg-glass-input: rgba(10, 14, 24, 0.75);
+
+  /* Precise Subtle Borders */
+  --border-subtle: rgba(148, 163, 184, 0.12);
+  --border-medium: rgba(148, 163, 184, 0.22);
+  --border-strong: rgba(148, 163, 184, 0.38);
+
+  /* Typography */
+  --text-main: #f8fafc;
+  --text-body: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --text-on-accent: #03140d;
+
+  /* Decent Non-Blue Brand Accents (Emerald / Sage-Jade / Cyber-Mint) */
+  --accent-primary: #10b981;
+  --accent-bright: #34d399;
+  --accent-dark: #059669;
+  --accent-glow: rgba(16, 185, 129, 0.3);
+  --accent-subtle: rgba(16, 185, 129, 0.09);
+  --accent-medium: rgba(16, 185, 129, 0.16);
+  --border-accent: rgba(16, 185, 129, 0.32);
+  --border-accent-glow: rgba(52, 211, 153, 0.7);
+
+  /* Backward Compatibility Aliases for components */
+  --cyan-primary: var(--accent-primary);
+  --cyan-bright: var(--accent-bright);
+  --cyan-dark: var(--accent-dark);
+  --cyan-glow: var(--accent-glow);
+  --bg-cyan-subtle: var(--accent-subtle);
+  --bg-cyan-medium: var(--accent-medium);
+  --border-cyan: var(--border-accent);
+  --border-cyan-glow: var(--border-accent-glow);
+
+  --blue-primary: #059669;
+  --blue-bright: #34d399;
+  --blue-dark: #047857;
+  --blue-glow: rgba(16, 185, 129, 0.25);
+  --bg-blue-subtle: rgba(16, 185, 129, 0.08);
+  --bg-blue-medium: rgba(16, 185, 129, 0.15);
+  --border-blue: rgba(16, 185, 129, 0.3);
+  --border-blue-glow: rgba(52, 211, 153, 0.6);
+
+  /* Semantic Forensic Indicators */
+  --green-pass: #10b981;
+  --green-bg: rgba(16, 185, 129, 0.1);
+  --green-border: rgba(16, 185, 129, 0.35);
+  --green-glow: rgba(16, 185, 129, 0.3);
+
+  --red-flag: #ef4444;
+  --red-bg: rgba(239, 68, 68, 0.12);
+  --red-border: rgba(239, 68, 68, 0.38);
+  --red-glow: rgba(239, 68, 68, 0.3);
+
+  --amber-warn: #f59e0b;
+  --amber-bg: rgba(245, 158, 11, 0.1);
+  --amber-border: rgba(245, 158, 11, 0.35);
+
+  --purple-cross: #a855f7;
+  --purple-bg: rgba(168, 85, 247, 0.1);
+  --purple-border: rgba(168, 85, 247, 0.35);
+
+  /* Restrained Shadows & Glows */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.6), 0 1px 2px -1px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.6), 0 2px 4px -2px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.6);
+
+  --glow-cyan: 0 0 18px rgba(16, 185, 129, 0.22);
+  --glow-green: 0 0 18px rgba(16, 185, 129, 0.22);
+  --glow-red: 0 0 18px rgba(239, 68, 68, 0.22);
+
+  /* Button Tokens */
+  --btn-primary-bg: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent-primary) 100%);
+  --btn-primary-hover-bg: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-bright) 100%);
+  --btn-primary-color: #03140d;
+}
+
+/* ==============================================================================
+   2. LIGHT THEME TOKENS
+   Crisp Porcelain / Slate with Forest Emerald Accents
+   ============================================================================== */
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces & Backgrounds */
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f1f5f9;
+  --bg-subtle: #f1f5f9;
+  --bg-muted: #e2e8f0;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-glass-elevated: rgba(248, 250, 252, 0.96);
+  --bg-glass-input: #ffffff;
+
+  /* Crisp Divider Borders */
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-medium: rgba(15, 23, 42, 0.16);
+  --border-strong: rgba(15, 23, 42, 0.28);
+
+  /* Typography */
+  --text-main: #0f172a;
+  --text-body: #334155;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+  --text-on-accent: #ffffff;
+
+  /* Decent Light Accents (Deep Forest Emerald & Sage) */
+  --accent-primary: #059669;
+  --accent-bright: #047857;
+  --accent-dark: #065f46;
+  --accent-glow: rgba(5, 150, 105, 0.18);
+  --accent-subtle: rgba(5, 150, 105, 0.08);
+  --accent-medium: rgba(5, 150, 105, 0.14);
+  --border-accent: rgba(5, 150, 105, 0.3);
+  --border-accent-glow: rgba(5, 150, 105, 0.6);
+
+  /* Backward Compatibility Aliases */
+  --cyan-primary: var(--accent-primary);
+  --cyan-bright: var(--accent-bright);
+  --cyan-dark: var(--accent-dark);
+  --cyan-glow: var(--accent-glow);
+  --bg-cyan-subtle: var(--accent-subtle);
+  --bg-cyan-medium: var(--accent-medium);
+  --border-cyan: var(--border-accent);
+  --border-cyan-glow: var(--border-accent-glow);
+
+  --blue-primary: #059669;
+  --blue-bright: #047857;
+  --blue-dark: #065f46;
+  --blue-glow: rgba(5, 150, 105, 0.16);
+  --bg-blue-subtle: rgba(5, 150, 105, 0.08);
+  --bg-blue-medium: rgba(5, 150, 105, 0.14);
+  --border-blue: rgba(5, 150, 105, 0.28);
+  --border-blue-glow: rgba(5, 150, 105, 0.5);
+
+  /* Semantic Forensic Indicators */
+  --green-pass: #059669;
+  --green-bg: rgba(5, 150, 105, 0.1);
+  --green-border: rgba(5, 150, 105, 0.3);
+  --green-glow: rgba(5, 150, 105, 0.2);
+
+  --red-flag: #dc2626;
+  --red-bg: rgba(220, 38, 38, 0.09);
+  --red-border: rgba(220, 38, 38, 0.3);
+  --red-glow: rgba(220, 38, 38, 0.2);
+
+  --amber-warn: #d97706;
+  --amber-bg: rgba(217, 119, 6, 0.09);
+  --amber-border: rgba(217, 119, 6, 0.3);
+
+  --purple-cross: #7c3aed;
+  --purple-bg: rgba(124, 58, 237, 0.09);
+  --purple-border: rgba(124, 58, 237, 0.3);
+
+  /* Soft Natural Shadows */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.07), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.09), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+
+  --glow-cyan: 0 0 12px rgba(5, 150, 105, 0.16);
+  --glow-green: 0 0 12px rgba(5, 150, 105, 0.16);
+  --glow-red: 0 0 12px rgba(220, 38, 38, 0.16);
+
+  /* Button Tokens */
+  --btn-primary-bg: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  --btn-primary-hover-bg: linear-gradient(135deg, #047857 0%, #059669 100%);
+  --btn-primary-color: #ffffff;
+}
+
+/* ==============================================================================
+   3. SHARED CORE SPECIFICATIONS
+   ============================================================================== */
+:root {
+  /* Fonts */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Precise Radii */
+  --radius-xs: 4px;
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 15px;
+
+  /* Layout */
+  --max-w: 1240px;
+  --nav-h: 70px;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-body);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  min-height: 100vh;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+:root:not([data-theme="light"]) body,
+[data-theme="dark"] body {
+  background-image: 
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.07), transparent),
+    radial-gradient(ellipse 60% 40% at 85% 60%, rgba(5, 150, 105, 0.04), transparent);
+  background-attachment: fixed;
+}
+
+[data-theme="light"] body {
+  background-image: 
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(5, 150, 105, 0.04), transparent),
+    radial-gradient(ellipse 60% 40% at 85% 60%, rgba(16, 185, 129, 0.02), transparent);
+  background-attachment: fixed;
+}
+
+.page-wrap {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ==============================================================================
+   THEME TOGGLE BUTTON COMPONENT
+   ============================================================================== */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-medium);
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  box-shadow: var(--shadow-xs);
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--text-main);
+  background: var(--bg-muted);
+  box-shadow: 0 0 10px var(--accent-subtle);
+  transform: translateY(-1px);
+}
+
+.theme-toggle-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.theme-toggle-label {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.72rem;
+}
+
+/* ==============================================================================
+   COMMON INTERACTIVE BUTTONS
+   ============================================================================== */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-color);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 12px 22px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-bright);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 0 14px var(--accent-subtle);
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--btn-primary-hover-bg);
+  box-shadow: 0 0 20px var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 12px 20px;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-ghost:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-bright);
+  background: var(--bg-surface-elevated);
+  box-shadow: var(--glow-cyan);
+}
+
+.btn-secondary-lens {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-medium);
+  color: var(--text-main);
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+}
+
+.btn-secondary-lens:hover {
+  border-color: var(--cyan-primary);
+  color: var(--cyan-bright);
+  background: var(--bg-muted);
+  transform: translateY(-1px);
+}
+
+/* Spinner */
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(148, 163, 184, 0.3);
+  border-radius: 50%;
+  border-top-color: currentColor;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--bg-muted);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
