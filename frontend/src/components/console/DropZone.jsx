@@ -7,7 +7,6 @@ export default function DropZone() {
     selectedFile,
     selectFile,
     clearFile,
-    uploadProgress,
     uploadError,
     uploadSuccess,
     dismissUploadNotification,
@@ -95,7 +94,7 @@ export default function DropZone() {
             </div>
 
             <p className="dropzone-subtitle">
-              Supports MP4, AVI, MOV, MP3, WAV, FLAC, JPG, PNG, WEBP (Max {MAX_FILE_SIZE_MB}MB)
+              Supports common video, audio and image formats (Max {MAX_FILE_SIZE_MB}MB)
             </p>
 
             <button
@@ -151,13 +150,6 @@ export default function DropZone() {
             </button>
           </div>
 
-          {/* Upload Progress Bar */}
-          {uploadProgress > 0 && uploadProgress < 100 && (
-            <div className="upload-progress-container">
-              <div className="upload-progress-bar" style={{ width: `${uploadProgress}%` }}></div>
-              <span className="upload-progress-text">{uploadProgress}% Ingesting...</span>
-            </div>
-          )}
         </div>
       )}
 
@@ -166,7 +158,7 @@ export default function DropZone() {
         type="file"
         id="fileInput"
         className="file-input"
-        accept="video/*,audio/*,image/*,.mp4,.avi,.mov,.mkv,.webm,.mp3,.wav,.aac,.flac,.ogg,.jpg,.jpeg,.png,.webp,.tiff"
+        accept={ALLOWED_EXTENSIONS.map((ext) => `.${ext}`).join(',')}
         onChange={handleChange}
       />
     </div>

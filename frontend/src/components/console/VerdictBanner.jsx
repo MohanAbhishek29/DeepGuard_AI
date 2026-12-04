@@ -1,8 +1,9 @@
 import React from 'react';
 import { useForensic } from '../../context/ForensicContext';
+import { classificationStyle, formatConfidence } from '../../utils/verdict';
 
 export default function VerdictBanner() {
-  const { analysisResult, mediaType } = useForensic();
+  const { analysisResult } = useForensic();
 
   if (!analysisResult) {
     return (
@@ -12,54 +13,36 @@ export default function VerdictBanner() {
           <span className="beacon-core">📋</span>
         </div>
         <div className="verdict-body">
-          <div className="verdict-badge-row">
-            <span className="verdict-badge badge-v-standby" id="verdictConfidenceBadge">
-              ORCHESTRATOR STANDBY
-            </span>
-            <span className="verdict-timestamp" id="verdictTimestamp">CORE READY</span>
-          </div>
-          <div className="verdict-title" id="verdictTitle">SYSTEM READY FOR MULTIMODAL INSPECTION</div>
+          <div className="verdict-title" id="verdictTitle">NO ANALYSIS YET</div>
           <div className="verdict-reason" id="verdictReason">
-            Select or drag a media file in the left panel to execute deep learning ViT and multi-signal physical forensic verification.
+            Select a media file in the left panel and run the analysis.
           </div>
         </div>
       </div>
     );
   }
 
-  const v = analysisResult.cross_modal?.overall_verdict || 'ANALYSIS_COMPLETE';
-  const isFake = v.includes('AI') || v.includes('MANIPULATED') || v.includes('SYNTHETIC') || v.includes('DEEPFAKE');
-  const conf = Math.round((analysisResult.cross_modal?.confidence_score || 0.95) * 100);
-  const reason = analysisResult.cross_modal?.disagreement_reason || '';
-  const timestamp = new Date().toLocaleTimeString();
-
-  let title = 'GENUINE MEDIA — ALL FORENSIC SIGNALS VERIFIED';
-  if (!isFake) {
-    if (mediaType === 'image') title = 'GENUINE CAMERA CAPTURE CONFIRMED';
-    else if (mediaType === 'audio') title = 'AUTHENTIC HUMAN VOICE CONFIRMED';
-  } else {
-    if (mediaType === 'image') title = 'AI GENERATED SYNTHETIC IMAGE DETECTED';
-    else if (mediaType === 'audio') title = 'AI CLONED VOICE / NEURAL VOCODER DETECTED';
-    else title = v.replace(/_/g, ' ');
-  }
+  const { classification, overall_verdict: verdict, confidence_score: score, disagreement_reason: reason } =
+    analysisResult.cross_modal;
+  const style = classificationStyle(classification);
+  const tone = { SYNTHETIC: 'manipulated', GENUINE: 'authentic' }[classification] || 'standby-banner';
+  const confidence = formatConfidence(score);
 
   return (
-    <div className={`verdict-banner ${isFake ? 'manipulated' : 'authentic'}`} id="verdictBanner">
+    <div className={`verdict-banner ${tone}`} id="verdictBanner">
       <div className="verdict-icon-container" id="verdictIconContainer">
-        <span className="verdict-glow-orb"></span>
-        <span className="verdict-main-icon" id="verdictIcon">{isFake ? '🚨' : '🛡️'}</span>
+        <span className="verdict-main-icon" id="verdictIcon">{style.icon}</span>
       </div>
       <div className="verdict-body">
         <div className="verdict-badge-row">
-          <span
-            className={`verdict-badge ${isFake ? 'badge-v-fake' : 'badge-v-auth'}`}
-            id="verdictConfidenceBadge"
-          >
-            {conf}% {isFake ? 'TAMPERING CONFIDENCE' : 'AUTHENTICITY CONFIDENCE'}
+          <span className="verdict-badge badge-v-standby" id="verdictConfidenceBadge">
+            {confidence ? `MODEL CONFIDENCE ${confidence}` : style.label}
           </span>
-          <span className="verdict-timestamp" id="verdictTimestamp">AUDITED {timestamp}</span>
+          <span className="verdict-timestamp" id="verdictTimestamp">
+            {new Date(analysisResult.completed_at).toLocaleTimeString()}
+          </span>
         </div>
-        <div className="verdict-title" id="verdictTitle">{title}</div>
+        <div className="verdict-title" id="verdictTitle">{verdict}</div>
         <div className="verdict-reason" id="verdictReason">{reason}</div>
       </div>
     </div>

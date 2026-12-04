@@ -7,9 +7,9 @@ export default function DetectionSignals() {
       <div className="page-wrap">
         <div className="sec-head">
           <span className="sec-label">Section 01</span>
-          <h2 className="sec-title">Three Parallel Forensic Streams</h2>
+          <h2 className="sec-title">Evidence Streams</h2>
           <p className="sec-desc">
-            Every evaluation runs <strong>three independent pipelines simultaneously</strong>. The final forensic verdict is computed through Bayesian probabilistic correlation — eliminating single-point vulnerabilities.
+            Each upload runs the branches that apply to its media type. A rule-based step combines them, and a branch that cannot decide is never counted as genuine.
           </p>
         </div>
 

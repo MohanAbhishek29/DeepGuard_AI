@@ -6,7 +6,7 @@ export default function TeamSection() {
     <section className="team-sec" id="team">
       <div className="page-wrap">
         <div className="sec-head">
-          <span className="sec-label">Section 04</span>
+          <span className="sec-label">Section 03</span>
           <h2 className="sec-title">Research Team</h2>
           <p className="sec-desc">
             B.Tech Computer Science &amp; Engineering · VNR Vignana Jyothi Institute of Engineering &amp; Technology (VNRVJIET) · Capstone Project 2026

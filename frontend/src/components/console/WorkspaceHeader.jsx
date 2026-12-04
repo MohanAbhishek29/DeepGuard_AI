@@ -41,10 +41,9 @@ export default function WorkspaceHeader() {
             <h1>
               <span>DeepGuard AI</span>
               <span className="tag-ver">Console v2.4</span>
-              <span className="radar-status-dot" title="Kernel Live"></span>
-            </h1>
+                          </h1>
             <p className="brand-sub">
-              Enterprise Multimodal Synthetic Media Forensic Verification Platform
+              Multimodal Synthetic Media Screening · Research Prototype
             </p>
           </div>
         </div>
@@ -68,7 +67,7 @@ export default function WorkspaceHeader() {
         </Link>
         <button className="btn-audit-report" onClick={triggerAuditReport}>
           <span className="btn-icon">🛡️</span>
-          <span>Export Audit Certificate</span>
+          <span>Export Report</span>
           <span className="btn-glow-bar"></span>
         </button>
       </div>

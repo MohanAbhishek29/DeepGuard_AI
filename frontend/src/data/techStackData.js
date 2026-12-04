@@ -12,7 +12,7 @@ export const TECH_STACK = [
   {
     subsystem: 'Physical Pixel Forensics',
     technology: 'OpenCV · Pillow · NumPy',
-    purpose: 'JPEG Error Level Analysis (ELA), Laplacian grain, 2D-FFT grids, and EXIF inspection'
+    purpose: 'JPEG Error Level Analysis (ELA), texture variance, 2D-FFT ratio, and EXIF inspection'
   },
   {
     subsystem: 'Acoustic Signal DSP',
@@ -22,6 +22,6 @@ export const TECH_STACK = [
   {
     subsystem: 'Interactive Workbench',
     technology: 'React 18 · Vite · React Router',
-    purpose: 'Responsive light-mode forensic console, Evidence Lens, and JSON audit exporter'
+    purpose: 'Responsive forensic console, Evidence Lens, and text report export'
   }
 ];

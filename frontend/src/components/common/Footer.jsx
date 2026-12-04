@@ -17,10 +17,8 @@ export default function Footer() {
 
           <div className="footer-links">
             <a href="#overview">Overview</a>
-            <a href="#interactive-demo">Interactive Demo</a>
             <a href="#signals">Signals</a>
             <a href="#architecture">Architecture</a>
-            <a href="#results">Results</a>
             <a href="#team">Team</a>
             <Link to="/console" style={{ color: 'var(--teal-primary)', fontWeight: 600 }}>
               Inspection Console →

@@ -1,43 +1,35 @@
 import React from 'react';
 import { useForensic } from '../../context/ForensicContext';
 
+const SUBSYSTEMS = [
+  ['VISION', 'vision_subsystem'],
+  ['AUDIO', 'audio_subsystem'],
+  ['SPEECH', 'speech_subsystem']
+];
+
 export default function SystemMetaStrip() {
-  const { systemTelemetry, isAnalyzing } = useForensic();
-  const isHealthy = systemTelemetry?.status === 'healthy' || systemTelemetry?.status === 'standby' || true;
+  const { systemHealth, isAnalyzing } = useForensic();
+  let state = 'SERVER UNREACHABLE';
+  if (systemHealth) state = isAnalyzing ? 'ANALYSING' : 'ONLINE';
 
   return (
     <div className="system-meta-strip">
       <div className="meta-strip-item">
-        <span className="meta-strip-dot active"></span>
-        <span className="meta-strip-label">ORCHESTRATOR:</span>
-        <strong className="meta-strip-val">
-          {isAnalyzing ? 'PIPELINE ACTIVE' : 'KERNEL ONLINE'}
-        </strong>
+        <span className={`meta-strip-dot ${systemHealth ? 'active' : ''}`}></span>
+        <span className="meta-strip-label">SERVER:</span>
+        <strong className="meta-strip-val">{state}</strong>
       </div>
 
-      <div className="meta-strip-divider">|</div>
-
-      <div className="meta-strip-item">
-        <span className="meta-strip-label">MODALITIES:</span>
-        <span className="meta-strip-val">
-          Vision (ViT + ELA + FFT) · Audio (1D-FFT Vocoder) · Speech (Whisper ASR)
-        </span>
-      </div>
-
-      <div className="meta-strip-divider">|</div>
-
-      <div className="meta-strip-item">
-        <span className="meta-strip-label">DECISION:</span>
-        <strong className="meta-strip-val">Bayesian Multi-Signal Fusion</strong>
-      </div>
-
-      <div className="meta-strip-divider">|</div>
+      {systemHealth && SUBSYSTEMS.map(([label, key]) => (
+        <div key={key} className="meta-strip-item">
+          <span className="meta-strip-label">{label}:</span>
+          <span className="meta-strip-val">{systemHealth[key]}</span>
+        </div>
+      ))}
 
       <div className="meta-strip-item meta-strip-right">
         <span className="meta-strip-label">LAB:</span>
-        <span className="meta-strip-val-muted">
-          VNR VJIET · Research Lead: Mohan Abhishek Gupta
-        </span>
+        <span className="meta-strip-val-muted">VNR VJIET · Research Lead: Mohan Abhishek Gupta</span>
       </div>
     </div>
   );

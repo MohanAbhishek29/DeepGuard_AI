@@ -2,26 +2,29 @@ import React from 'react';
 import { useForensic } from '../../context/ForensicContext';
 
 export default function SpeechBox() {
-  const { analysisResult, mediaType } = useForensic();
+  const { analysisResult } = useForensic();
+  const speech = analysisResult?.speech;
+  if (!speech) return null;
 
-  if (mediaType === 'image') return null;
-
-  const transcript = analysisResult?.speech?.transcript || 'Awaiting media execution. Spoken words and recognized language will render here upon acoustic probing.';
-  const lang = (analysisResult?.speech?.language_detected || 'AUTO').toUpperCase();
+  const available = speech.status !== 'UNAVAILABLE';
 
   return (
     <div className="speech-box" id="speechBox">
       <div className="speech-header">
         <span className="speech-title">
           <span>📝</span>
-          <span>Whisper ASR Speech Telemetry</span>
+          <span>Speech Transcript</span>
         </span>
-        <span className="lang-badge" id="speechLangBadge">
-          <span>DETECTED LANG:</span> <strong>{lang}</strong>
-        </span>
+        {available && (
+          <span className="lang-badge" id="speechLangBadge">
+            <span>DETECTED LANG:</span> <strong>{speech.language_detected.toUpperCase()}</strong>
+          </span>
+        )}
       </div>
       <div className="transcript-content" id="speechTranscriptText">
-        "{transcript}"
+        {available
+          ? speech.transcript || 'No speech recognised.'
+          : 'Transcription unavailable. Install openai-whisper on the server to enable it.'}
       </div>
     </div>
   );

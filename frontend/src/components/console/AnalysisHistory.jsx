@@ -1,5 +1,6 @@
 import React from 'react';
 import { useForensic } from '../../context/ForensicContext';
+import { classificationStyle, formatConfidence } from '../../utils/verdict';
 
 export default function AnalysisHistory() {
   const {
@@ -23,20 +24,14 @@ export default function AnalysisHistory() {
         <div className="history-empty-state">
           <span className="empty-icon">📂</span>
           <p className="empty-text">
-            No historical forensic inspections in this session. Run an analysis above to preserve cryptographic verification records.
+            No analyses recorded in this browser yet.
           </p>
         </div>
       </div>
     );
   }
 
-  // Calculate session statistics
-  const totalScans = analysisHistory.length;
-  const flaggedCount = analysisHistory.filter(h => h.isFake).length;
-  const genuineCount = totalScans - flaggedCount;
-  const avgConfidence = Math.round(
-    analysisHistory.reduce((acc, h) => acc + (h.confidence_percent || 95), 0) / totalScans
-  );
+  const count = (classification) => analysisHistory.filter(h => h.classification === classification).length;
 
   return (
     <div className="history-card" id="analysisHistorySection">
@@ -46,7 +41,7 @@ export default function AnalysisHistory() {
           <span className="history-title">Recent Forensic Analysis History</span>
         </div>
         <div className="history-header-actions">
-          <span className="history-count-badge">{totalScans} RECORDS</span>
+          <span className="history-count-badge">{analysisHistory.length} RECORDS</span>
           <button
             type="button"
             className="btn-purge-history"
@@ -62,19 +57,19 @@ export default function AnalysisHistory() {
       <div className="history-stats-grid">
         <div className="history-stat-box">
           <span className="h-stat-label">Total Media Scanned</span>
-          <span className="h-stat-val">{totalScans}</span>
+          <span className="h-stat-val">{analysisHistory.length}</span>
         </div>
         <div className="history-stat-box stat-pass">
-          <span className="h-stat-label">Genuine Camera Media</span>
-          <span className="h-stat-val">{genuineCount}</span>
+          <span className="h-stat-label">No Manipulation Signs</span>
+          <span className="h-stat-val">{count('GENUINE')}</span>
         </div>
         <div className="history-stat-box stat-flag">
-          <span className="h-stat-label">Synthetic AI Flagged</span>
-          <span className="h-stat-val">{flaggedCount}</span>
+          <span className="h-stat-label">Synthetic Signs</span>
+          <span className="h-stat-val">{count('SYNTHETIC')}</span>
         </div>
         <div className="history-stat-box">
-          <span className="h-stat-label">Avg Pipeline Confidence</span>
-          <span className="h-stat-val">{avgConfidence}%</span>
+          <span className="h-stat-label">Inconclusive</span>
+          <span className="h-stat-val">{count('INCONCLUSIVE')}</span>
         </div>
       </div>
 
@@ -104,7 +99,7 @@ export default function AnalysisHistory() {
               });
 
               return (
-                <tr key={job.id} className={isCurrent ? 'current-active-row' : ''}>
+                <tr key={job.job_id} className={isCurrent ? 'current-active-row' : ''}>
                   <td>
                     <div className="history-job-id">
                       <code>{job.job_id}</code>
@@ -121,12 +116,12 @@ export default function AnalysisHistory() {
                     </span>
                   </td>
                   <td>
-                    <span className={`status-pill ${!job.isFake ? 'pill-pass' : 'pill-flag'}`}>
-                      {!job.isFake ? 'GENUINE ✅' : 'SYNTHETIC 🚨'}
+                    <span className={`status-pill ${classificationStyle(job.classification).pill}`}>
+                      {classificationStyle(job.classification).label}
                     </span>
                   </td>
                   <td>
-                    <span className="history-conf-val">{job.confidence_percent}%</span>
+                    <span className="history-conf-val">{formatConfidence(job.confidence) || '—'}</span>
                   </td>
                   <td style={{ textAlign: 'right' }}>
                     <div className="history-row-actions">
@@ -141,7 +136,7 @@ export default function AnalysisHistory() {
                       <button
                         type="button"
                         className="btn-delete-job"
-                        onClick={() => removeJobFromHistory(job.id, job.file_id)}
+                        onClick={() => removeJobFromHistory(job.job_id, job.file_id)}
                         title="Delete record from history"
                         aria-label={`Delete record for ${job.job_id}`}
                       >

@@ -56,7 +56,7 @@ export default function MediaPreview() {
             {selectedFile.name}
           </div>
           <div className="audio-track-meta" id="audioTrackMeta">
-            Studio Master · 44.1 kHz PCM · Ready for Spectral Decomposition
+            Audio file ready for analysis
           </div>
           <audio
             src={previewUrl}
@@ -65,9 +65,6 @@ export default function MediaPreview() {
             controls
             style={{ width: '100%' }}
           />
-          <div className="audio-track-badge">
-            <span>⚡</span> <span>1D-FFT High-Frequency &amp; Pitch Jitter Probing Engaged</span>
-          </div>
         </div>
       )}
     </div>
