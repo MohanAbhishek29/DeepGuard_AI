@@ -129,24 +129,34 @@ DeepGuard_AI/
 │       │   └── orchestrator.py          # Central multimodal dispatch & correlation
 │       └── main.py                      # FastAPI application entrypoint
 ├── frontend/
-│   ├── css/
-│   │   └── styles.css                   # Cyber-forensic command center design system
-│   ├── js/
-│   │   └── app.js                       # Waveform canvas, upload handling, HUD renderers
-│   └── index.html                       # Semantic command dashboard
+│   ├── src/
+│   │   ├── components/                  # Showcase, Forensic Console & Evidence Lens UI
+│   │   ├── context/                     # ForensicContext & ThemeContext state
+│   │   ├── data/                        # Signals, tech stack, benchmarks & team data
+│   │   ├── pages/                       # ShowcasePage, ConsolePage, EvidenceLensPage
+│   │   ├── services/                    # FastAPI REST client & SHA-256 audit exporter
+│   │   └── styles/                      # Academic light-mode & console stylesheets
+│   ├── index.html                       # React + Vite SPA entrypoint
+│   ├── package.json                     # React 18, Vite & React Router manifest
+│   └── vite.config.js                   # Vite config (dev :3000 & /dashboard/ build)
 ├── src/
-│   ├── vision/                          # Computer vision models & feature extractors
+│   ├── vision/                          # Computer vision models, gradcam & feature extractors
 │   ├── audio/                           # Acoustic feature extractors & vocoder analyzers
-│   └── speech/                          # Whisper ASR transcription & alignment
+│   └── speech/                          # Speech transcription & phoneme alignment
 ├── evaluation/
 │   ├── benchmark_runner.py              # Quantitative metrics & ablation suite
 │   └── metrics.py                       # Precision, Recall, F1, AUC-ROC calculators
+├── notebooks/
+│   └── DeepGuard_Colab_T4_Training.ipynb # Free Google Colab T4 GPU Kaggle training pipeline
 ├── tests/
 │   ├── test_cloud_architecture.py       # Cloud storage & API contract tests
 │   ├── test_multimodal_branches.py      # Vision, audio & speech verification
-│   └── test_evaluation.py               # Benchmark execution tests
+│   ├── test_evaluation.py               # Benchmark execution tests
+│   └── ...                              # Vision pipeline, dataset & face detector tests
 ├── Dockerfile                           # Production container specification
 ├── requirements.txt                     # Python dependency manifest
+├── run_server.bat                       # One-click FastAPI + React production launcher
+├── run_frontend_dev.bat                 # Vite hot-reload dev launcher
 └── README.md                            # Platform documentation
 ```
 
@@ -197,8 +207,8 @@ pip install -r requirements.txt
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-* 🖥️ **Command Center UI**: Once running, open `http://localhost:8000/dashboard/` in your browser to inspect live forensic telemetry.
-* 📚 **Interactive Swagger API**: Explore endpoints and run live requests locally at `http://localhost:8000/docs`.
+* 🖥️ **React Showcase & Console UI**: Once running, open `http://127.0.0.1:8000/dashboard/console` (or `/dashboard/website`, `/dashboard/evidence-lens`) in your browser.
+* 📚 **Interactive Swagger API**: Explore endpoints and run live requests locally at `http://127.0.0.1:8000/docs`.
 
 ---
 
@@ -226,7 +236,7 @@ Execute the standardized test suite to verify cloud storage schemas, multimodal 
 
 ```bash
 # Run full automated test suite
-python -m unittest tests/test_cloud_architecture.py tests/test_multimodal_branches.py tests/test_evaluation.py -v
+python -m unittest discover tests -v
 ```
 
 ---
