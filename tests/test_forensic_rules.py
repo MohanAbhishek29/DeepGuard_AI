@@ -73,7 +73,7 @@ class TestImageRules(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg not installed")
 class TestVideoRules(unittest.TestCase):
-    def test_model_output_never_decides(self):
+    def test_calibrated_video_vit_thresholds(self):
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "clip.mp4")
             subprocess.run(
@@ -81,10 +81,19 @@ class TestVideoRules(unittest.TestCase):
                  "-pix_fmt", "yuv420p", path], check=True)
             with mock.patch.object(vit, "is_available", return_value=True), \
                     mock.patch.object(vit, "synthetic_probability", return_value=0.99):
-                result = analyze_video(path)
-        self.assertEqual(result.status, "INCONCLUSIVE")
-        self.assertIsNone(result.score)
-        self.assertIn("99.0%", result.diagnostic_metrics["neural_vit_video"])
+                ai_result = analyze_video(path)
+            with mock.patch.object(vit, "is_available", return_value=True), \
+                    mock.patch.object(vit, "synthetic_probability", return_value=0.15):
+                real_result = analyze_video(path)
+            with mock.patch.object(vit, "is_available", return_value=False):
+                unavail_result = analyze_video(path)
+        self.assertEqual(ai_result.status, "AI_GENERATED")
+        self.assertEqual(ai_result.score, 0.99)
+        self.assertIn("99.0%", ai_result.diagnostic_metrics["neural_vit_video"])
+        self.assertEqual(real_result.status, "GENUINE")
+        self.assertEqual(real_result.score, 0.15)
+        self.assertEqual(unavail_result.status, "INCONCLUSIVE")
+        self.assertIsNone(unavail_result.score)
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg not installed")

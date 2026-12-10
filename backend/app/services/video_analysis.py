@@ -109,15 +109,26 @@ def analyze_video(path: str) -> VisionEvidence:
     ai_tag = _AI_TAGS.search(probe.tag_text) if probe else None
 
     seam_anomaly = faces >= 2 and seam > 1.90
+    avg_vit = float(np.mean(vit_scores)) if vit_scores else None
 
     artifacts = []
     if ai_tag:
         artifacts.append(f"Generator name in container metadata: {ai_tag.group(0)}")
     if seam_anomaly:
         artifacts.append(f"Face boundary sharpness mismatch (75th percentile seam ratio {seam:.2f} > 1.90)")
-    status = "AI_GENERATED" if artifacts else "INCONCLUSIVE"
-    if not artifacts:
-        artifacts = ["No metadata or face-boundary evidence either way."]
+
+    if artifacts:
+        status = "AI_GENERATED"
+    elif avg_vit is not None:
+        if avg_vit >= 0.50:
+            status = "AI_GENERATED"
+            artifacts = [f"Keyframe ViT detector flagged synthetic patterns ({avg_vit * 100:.1f}% AI probability across {len(vit_scores)} keyframes)"]
+        else:
+            status = "GENUINE"
+            artifacts = [f"Keyframe ViT detector found natural frame characteristics ({avg_vit * 100:.1f}% AI probability across {len(vit_scores)} keyframes)"]
+    else:
+        status = "INCONCLUSIVE"
+        artifacts = ["No metadata, face-boundary, or neural model evidence either way."]
 
     diagnostics = {
         "frames_sampled": frames,
@@ -128,16 +139,16 @@ def analyze_video(path: str) -> VisionEvidence:
         "spatial_fft_ratio": f"{avg_fft:.2f}",
         "face_jitter": f"{jitter:.1f}" if jitter is not None else None,
         "neural_vit_video": (
-            f"{np.mean(vit_scores) * 100:.1f}% AI probability ({len(vit_scores)} keyframes)"
-            if vit_scores else "Model not available"
+            f"{avg_vit * 100:.1f}% AI probability ({len(vit_scores)} keyframes)"
+            if avg_vit is not None else "Model not available"
         ),
     }
 
     return VisionEvidence(
-        score=None,  # no validated model
+        score=round(avg_vit, 4) if avg_vit is not None else None,
         status=status,
         total_frames_analyzed=frames,
-        suspicious_frames_detected=0,  # frames are not classified individually
+        suspicious_frames_detected=sum(1 for s in vit_scores if s >= 0.50),
         face_detected=has_face,
         artifacts=artifacts,
         diagnostic_metrics=diagnostics,
