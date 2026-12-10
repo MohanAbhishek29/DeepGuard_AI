@@ -52,13 +52,13 @@ class TestImageRules(unittest.TestCase):
         self.assertEqual(genuine.status, "GENUINE")
         self.assertEqual(genuine.score, 0.15)
 
-        borderline = self._analyze(0.50)
-        self.assertEqual(borderline.status, "INCONCLUSIVE")
-        self.assertEqual(borderline.score, 0.50)
+        just_under = self._analyze(0.49)
+        self.assertEqual(just_under.status, "GENUINE")
+        self.assertEqual(just_under.score, 0.49)
 
-        synthetic = self._analyze(0.95)
+        synthetic = self._analyze(0.50)
         self.assertEqual(synthetic.status, "AI_GENERATED")
-        self.assertEqual(synthetic.score, 0.95)
+        self.assertEqual(synthetic.score, 0.50)
 
     def test_generator_metadata_decides(self):
         Image.new("RGB", (64, 64)).save(self.path, "PNG", pnginfo=self._chunk("parameters", "steps: 20"))

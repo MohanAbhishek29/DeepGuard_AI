@@ -98,21 +98,19 @@ def analyze_image(path: str) -> VisionEvidence:
     elif seam_anomaly:
         status = "AI_GENERATED"
         artifacts = [f"Face boundary sharpness mismatch (seam ratio {seam_ratio:.2f})"]
-    elif vit_probability is not None and vit_probability >= 0.85:
-        status = "AI_GENERATED"
-        artifacts = [f"Neural ViT detector flagged synthetic patterns ({vit_probability * 100:.1f}% AI probability)"]
+    elif vit_probability is not None:
+        if vit_probability >= 0.50:
+            status = "AI_GENERATED"
+            artifacts = [f"Neural ViT detector flagged synthetic patterns ({vit_probability * 100:.1f}% AI probability)"]
+        else:
+            status = "GENUINE"
+            artifacts = [f"Neural ViT detector found natural camera characteristics ({vit_probability * 100:.1f}% AI probability)"]
     elif camera:
         status = "GENUINE"
         artifacts = [f"Camera EXIF present: {camera}. EXIF can be forged or copied."]
-    elif vit_probability is not None and vit_probability <= 0.30:
-        status = "GENUINE"
-        artifacts = [f"Neural ViT detector found natural camera characteristics ({vit_probability * 100:.1f}% AI probability)"]
     else:
         status = "INCONCLUSIVE"
-        if vit_probability is not None:
-            artifacts = [f"Borderline neural ViT score ({vit_probability * 100:.1f}% AI probability); inconclusive without stronger evidence."]
-        else:
-            artifacts = ["No metadata, face-boundary, or neural model evidence either way."]
+        artifacts = ["No metadata, face-boundary, or neural model evidence either way."]
 
     return VisionEvidence(
         score=round(vit_probability, 4) if vit_probability is not None else None,
