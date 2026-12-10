@@ -15,7 +15,7 @@ from typing import Optional
 
 logger = logging.getLogger(__name__)
 
-MODEL_ID = "capcheck/ai-image-detection"
+MODEL_ID = "Ateeqq/ai-vs-human-image-detector"
 _SYNTHETIC_LABELS = {"fake", "ai", "synthetic", "generated", "artificial"}
 
 
