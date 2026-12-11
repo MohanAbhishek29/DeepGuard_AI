@@ -95,25 +95,30 @@ def analyze_image(path: str) -> VisionEvidence:
     if signature:
         status = "AI_GENERATED"
         artifacts = [f"Generator signature found in metadata: {signature.upper()}"]
+        score = None
     elif seam_anomaly:
         status = "AI_GENERATED"
         artifacts = [f"Face boundary sharpness mismatch (seam ratio {seam_ratio:.2f})"]
+        score = None
+    elif camera:
+        status = "GENUINE"
+        artifacts = [f"Camera EXIF present: {camera}. EXIF can be forged or copied."]
+        score = None
     elif vit_probability is not None:
+        score = round(vit_probability, 4)
         if vit_probability >= 0.50:
             status = "AI_GENERATED"
             artifacts = [f"Neural ViT detector flagged synthetic patterns ({vit_probability * 100:.1f}% AI probability)"]
         else:
             status = "GENUINE"
             artifacts = [f"Neural ViT detector found natural camera characteristics ({vit_probability * 100:.1f}% AI probability)"]
-    elif camera:
-        status = "GENUINE"
-        artifacts = [f"Camera EXIF present: {camera}. EXIF can be forged or copied."]
     else:
         status = "INCONCLUSIVE"
         artifacts = ["No metadata, face-boundary, or neural model evidence either way."]
+        score = None
 
     return VisionEvidence(
-        score=round(vit_probability, 4) if vit_probability is not None else None,
+        score=score,
         status=status,
         total_frames_analyzed=1,
         suspicious_frames_detected=1 if status == "AI_GENERATED" else 0,

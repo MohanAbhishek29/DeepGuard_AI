@@ -64,6 +64,15 @@ class TestImageRules(unittest.TestCase):
         Image.new("RGB", (64, 64)).save(self.path, "PNG", pnginfo=self._chunk("parameters", "steps: 20"))
         self.assertEqual(self._analyze(0.01).status, "AI_GENERATED")
 
+    def test_camera_exif_takes_priority_over_vit(self):
+        exif = Image.Exif()
+        exif[271] = "Apple"
+        exif[272] = "iPhone 15"
+        Image.new("RGB", (64, 64)).save(self.path, "JPEG", exif=exif)
+        result = self._analyze(0.99)
+        self.assertEqual(result.status, "GENUINE")
+        self.assertIsNone(result.score)
+
     @staticmethod
     def _chunk(key, value):
         info = PngInfo()
